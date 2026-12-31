@@ -196,3 +196,5 @@ npm run assets
 ```
 
 Bu əmr `public/cover.jpg` və şəhərin siluetini (`public/baki.svg`) yenidən çəkir. Şəkildəki ad, tarix və məkan `scripts/assets.mjs` faylında ayrıca yazılıb, `lib/event.ts` və `lib/text.ts` dəyişəndə özü yenilənmir. Əmrdən sonra şəkli açıb baxın və dəyişən faylları da commit edin.
+
+GitHub repozitoriyasının linki paylaşılanda görünən şəkil ayrıca yüklənir. Bunun üçün də `public/cover.jpg` götürülür: GitHub-da **Settings**, **General**, **Social preview**. Şəkil dəyişəndə onu repozitoriyanın sahibi yenidən yükləməlidir.

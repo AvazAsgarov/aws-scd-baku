@@ -7,7 +7,11 @@ Read before you change something:
 - Look, colour, motion or wording: [docs/DESIGN.md](docs/DESIGN.md)
 - Components, canvas code, generated files, performance: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Dates, schedule, speakers, sponsors: [docs/CONTENT.md](docs/CONTENT.md)
-- Branches, commits, pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Branches, commits, pull requests, releases: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Current state, decisions already made, what is missing: [docs/HANDOVER.md](docs/HANDOVER.md)
+- Putting a version online, rollback: [docs/DEPLOY.md](docs/DEPLOY.md)
+
+Documents about content and teamwork are in Azerbaijani, documents about code are in English. Keep each one in its language. Site text and code comments are English.
 
 ## Commands
 
@@ -38,6 +42,7 @@ There is no linter and no test suite.
 | `lib/` | Facts, wording, people, sponsors, and the drawing code |
 | `scripts/` | Generators for the files listed in ARCHITECTURE.md |
 | `public/` | Fonts, logos, speaker photos (`spikerler/`), generated pictures |
+| `docs/` | Documents. `docs/images/` holds the README screenshots, the site does not use them |
 
 ## Rules
 
@@ -63,3 +68,5 @@ There is no linter and no test suite.
 - The browser console has no errors. The "Hello from Baku" message is intended.
 - If you touched the skyline, globe, organiser logos or event date, run `npm run assets` and look at `public/cover.jpg`. Its date and place text is written in `scripts/assets.mjs`.
 - If you changed a rule, token or structure described in `docs/`, update the document in the same change.
+- If visitors will notice the change, add a line under "Hələ buraxılmayıb" in `CHANGELOG.md`.
+- Do not deploy, tag a release or push to `main` unless you were asked to.
