@@ -3,6 +3,9 @@ description: Saytda nəsə işləmir və ya səhv görünür
 title: "Xəta: "
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: Bu səhifə hamıya açıqdır. Təhlükəsizlik problemini burada yazmayın, onu [gizli formadan](https://github.com/AvazAsgarov/aws-scd-baku/security/advisories/new) göndərin.
   - type: textarea
     id: what
     attributes:
