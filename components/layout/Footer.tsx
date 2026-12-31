@@ -13,7 +13,7 @@ export default function Footer() {
         <Link href="/rules">{T.rules.title}</Link>
         <a href={EVENT.luhive} {...out}>Luhive</a>
         <a href={EVENT.instagram} {...out}>Instagram</a>
-        <a href="https://github.com/1brah1m0f/aws-scd-baku" {...out}>{T.foot.code}</a>
+        <a href="https://github.com/AvazAsgarov/aws-scd-baku" {...out}>{T.foot.code}</a>
         <a href="#top">{T.foot.top}</a>
       </nav>
     </footer>
