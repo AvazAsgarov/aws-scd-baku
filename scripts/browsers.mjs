@@ -12,9 +12,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 // The same addresses as on Vercel: /rules is rules.html, an unknown one is 404.html
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
-  const file = [join('dist', path), join('dist', `${path}.html`), join('dist', path, 'index.html')].find((f) => existsSync(f) && statSync(f).isFile());
-  res.writeHead(file ? 200 : 404, { 'content-type': TYPES[extname(file ?? '.html')] ?? 'text/plain' });
-  res.end(readFileSync(file ?? 'dist/404.html'));
+  const found = [join('dist', path), join('dist', `${path}.html`), join('dist', path, 'index.html')].find((f) => existsSync(f) && statSync(f).isFile());
+  const file = found ?? 'dist/404.html';
+  res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'text/plain' });
+  res.end(readFileSync(file));
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 
