@@ -16,13 +16,25 @@ export const VENUE = {
   stations: [
     {
       id: 'ganjlik', name: 'Ganjlik', pin: 'Ganjlik, exit 6', walk: walk(map.routes.ganjlik),
-      steps: 'From exit 6, walk along Fatali Khan Khoyski Avenue with the road on your left, then turn right onto Koroglu Rahimov Street. The university gate is on your right.',
+      steps: [
+        'From exit 6, along Fatali Khan Khoyski Avenue with the road on your left',
+        'Turn right onto Koroglu Rahimov Street',
+        'Go in through the gate on your right',
+      ],
     },
     {
       id: 'narimanov', name: 'Nariman Narimanov', pin: 'Nariman Narimanov, exit 1', walk: walk(map.routes.narimanov),
-      steps: 'From exit 1, follow Tabriz Street and turn right onto Hasanoghlu Street, then left onto Ashig Ali Street. At its end, cross Koroglu Rahimov Street to the university gate.',
+      steps: [
+        'From exit 1, along Tabriz Street',
+        'Turn right onto Hasanoghlu Street',
+        'Turn left onto Ashig Ali Street',
+        'Cross Koroglu Rahimov Street to the gate',
+      ],
     },
   ],
+  hint: 'Press a step to see it on the map, or drag the walker.',
+  walker: 'Walk the route',
+  left: 'm to go',
   halls: 'We will post how to find the halls closer to the event.',
   google: 'Directions in Google Maps',
   googleUrl: `https://www.google.com/maps/dir/?api=1&destination=${map.coords.join('%2C')}&travelmode=transit`,

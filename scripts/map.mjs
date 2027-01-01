@@ -13,6 +13,11 @@ const FORECOURT = 14014356921; // the point of the forecourt drive that is neare
 const CAMPUS = new Set([1415404381, 1415404382, 1415404383, 1539018981, 1539018982, 1539018983, 1539018984]);
 // Station exits on the street: Ganjlik exit 6 (the nearest one), Nariman Narimanov exit 1
 const STATIONS = { ganjlik: 4860663059, narimanov: 4446636386 };
+// The corners where one step of the description in src/data/venue.ts ends and the next one begins
+const TURNS = {
+  ganjlik: [[40.40137, 49.85785], [40.39852, 49.85912]],
+  narimanov: [[40.39956, 49.86649], [40.40152, 49.86334], [40.39852, 49.85924]],
+};
 // Which streets get a name, where along the street (a point nearby), and for which route
 const STREETS = [
   { name: 'Koroglu Rahimov St', osm: 'Koroğlu Rəhimov küçəsi', near: [40.4006, 49.8585], for: 'both', side: -1 },
@@ -49,6 +54,17 @@ const toSegment = (p, a, b) => {
   return { d: gap(p, q), q };
 };
 const toLine = (p, line) => Math.min(...line.slice(1).map((b, i) => toSegment(p, line[i], b).d));
+
+/** How far along a line the point nearest to p is */
+const along = (p, line) => {
+  let best = Infinity, far = 0, answer = 0;
+  line.slice(1).forEach((b, i) => {
+    const { d, q } = toSegment(p, line[i], b);
+    if (d < best) [best, answer] = [d, far + gap(line[i], q)];
+    far += gap(line[i], b);
+  });
+  return answer;
+};
 
 /** Douglas-Peucker: drops points that change the line by less than `e` metres */
 const simple = (pts, e) => {
@@ -156,7 +172,15 @@ for (const [name, exit] of Object.entries(STATIONS)) {
   const line = unhook(full);
   const xs = [...line, ...building].map((p) => p[0]), ys = [...line, ...building].map((p) => p[1]);
   const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round);
-  routes[name] = { metres: Math.round(metres / 10) * 10, minutes: Math.round(metres / 80), d: draw(simple(line, 1)), start: line[0].map(Math.round), box };
+  // For each step: how far along the drawn line it ends, and its real length
+  const short = simple(line, 1), long = (l, [lat, lon]) => along(at({ lat, lon }), l);
+  let before = 0;
+  const steps = [...TURNS[name], [DOOR.lat, DOOR.lon]].map((turn) => {
+    const upTo = Math.round(long(full, turn) / 10) * 10, step = { end: Math.round(long(short, turn)), metres: upTo - before };
+    before = upTo;
+    return step;
+  });
+  routes[name] = { metres: Math.round(metres / 10) * 10, minutes: Math.round(metres / 80), d: draw(simple(line, 1)), start: line[0].map(Math.round), box, steps };
   console.log(`${name}: ${metres.toFixed(0)} m, ${(metres / 80).toFixed(1)} min: ${legs.map((l) => `${l.what} ${l.l.toFixed(0)}`).join(' > ')}`);
   routes[name].line = line;
 }
