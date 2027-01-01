@@ -1,0 +1,25 @@
+---
+import { T } from '@/data/text';
+
+const words = T.about.big.split(' ');
+---
+<section class="band">
+  {/* each word lights up as the sentence scrolls past */}
+  <p class="big" style={`--n:${words.length}`}>{words.map((w, i) => <span style={`--i:${i}`}>{`${w} `}</span>)}</p>
+  <dl>{T.about.facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+</section>
+
+<style>
+.big{max-width:19em;font-size:clamp(29px,4.4vw,68px);font-weight:600;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(20px,3vw,48px);margin-top:clamp(36px,4vw,64px)}
+dt{font-weight:600;font-size:20px;letter-spacing:-.02em}
+dd{max-width:22em;margin-top:4px}
+@media(max-width:720px){dl{grid-template-columns:minmax(0,1fr)}}
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference){
+.big{view-timeline:--line block}
+.big span{animation:light linear both;animation-timeline:--line;animation-range:cover calc(6% + 34%*var(--i)/var(--n)) cover calc(12% + 34%*var(--i)/var(--n))}
+}
+}
+@keyframes light{from{color:#767774}}
+</style>

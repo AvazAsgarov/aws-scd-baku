@@ -1,0 +1,72 @@
+---
+import FlameShow from './FlameShow.astro';
+import Globe from './Globe.astro';
+import Join from './Join.astro';
+import Logos from './Logos.astro';
+import { T, dateText } from '@/data/text';
+import { EVENT } from '@/data/event';
+
+const t = T.hero;
+const [first, ...rest] = EVENT.name.split(/(?= Community)/);
+---
+<header class="dark hero">
+  <div class="copy">
+    <h1><span>{first}{' '}</span><span>{rest.join('').trim()}</span></h1>
+    <dl>
+      <div><dt>{dateText()}</dt>{!EVENT.date && <dd>{t.tba}</dd>}</div>
+      <div><dt>{T.host}</dt><dd>Baku</dd></div>
+      <div><dt>{t.free}</dt><dd>{t.who}</dd></div>
+    </dl>
+    <Join soon />
+  </div>
+  <Globe />
+  <div class="city">
+    <img src="/baki.svg" width="901" height="290" alt={t.city} fetchpriority="high">
+    <FlameShow scene="city" />
+  </div>
+  {/* One small quiet button on the water, opposite the pause button: <Hero><button>…</button></Hero> */}
+  {Astro.slots.has('default') && <div class="spot"><slot /></div>}
+</header>
+<div class="dark by"><p>{t.by}</p><Logos /></div>
+
+<style>
+/* The globe rises behind the skyline like a moon. Three layers: globe, city, text. */
+.hero{position:relative;overflow:clip;isolation:isolate;min-height:max(620px,min(calc(100svh - 64px),1080px));display:flex;flex-direction:column}
+.copy{position:relative;z-index:3;padding:clamp(28px,6.4vh,84px) var(--pad) 0;pointer-events:none}
+.copy>:global(*){pointer-events:auto;width:fit-content}
+h1{font-size:clamp(20px,min(6.5vw,12.4vh),116px);font-weight:700;line-height:.96}
+h1 span{display:block;white-space:nowrap}
+dl{display:flex;gap:clamp(24px,3vw,52px);margin:clamp(18px,3.2vh,34px) 0 clamp(20px,3.4vh,36px);line-height:1.3}
+dt{font-weight:600;font-size:clamp(17px,1.5vw,23px);letter-spacing:-.015em}
+dd{color:#c9cace}
+
+.city{position:absolute;z-index:2;right:0;bottom:0;width:min(100%,150svh,1700px);aspect-ratio:901/290;pointer-events:none;animation:settle .7s var(--ease)}
+.city img{position:absolute;inset:0;width:100%;height:100%}
+/* both lines of the shore go on to the left edge */
+.city::before{content:"";position:absolute;z-index:1;right:99.75%;top:83.84%;height:3.55%;width:100vw;background:linear-gradient(#c9cace 17%,var(--ink) 0 82%,#c9cace 0)}
+/* closes a gap between the roofs under the towers, where the globe would show */
+.city::after{content:"";position:absolute;z-index:-1;left:52%;top:58.5%;width:16%;height:25%;background:var(--ink)}
+@keyframes settle{from{transform:translateY(9%)}}
+
+.spot{position:absolute;z-index:4;left:var(--pad);bottom:10px;display:flex;align-items:center;height:44px;background:var(--ink)}
+
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;padding:22px var(--pad) 26px}
+.by p{max-width:34em;color:#c9cace}
+
+/* Here the globe leaves little room for three facts in a row */
+@media(min-width:821px) and (max-width:1300px){dl{gap:10px 24px}.copy :global(.act){column-gap:14px}}
+@media(min-width:821px) and (max-width:1060px){dl{flex-wrap:wrap;max-width:46vw}}
+/* Phones and small tablets: the city is wider than the screen, with the Flame Towers in the middle */
+@media(max-width:820px){
+.hero{min-height:clamp(560px,calc(100svh - 64px),1000px)}
+.copy{padding-top:clamp(14px,3svh,30px)}
+h1{font-size:min(11.4vw,84px)}
+dl{display:block;margin:14px 0 18px;line-height:1.45}
+.spot{bottom:0}
+dt,dd{display:inline;font-size:clamp(16px,2.6vw,20px)}
+dt:not(:last-child)::after{content:", "}
+/* the note closes up to the button, so that the globe keeps its room */
+.copy :global(.act){gap:6px 22px}
+.city{--w:min(100vw + 400px,110svh);right:auto;left:calc(50vw - var(--w)*.57);width:var(--w)}
+}
+</style>

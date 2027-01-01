@@ -1,0 +1,65 @@
+---
+import { T } from '@/data/text';
+
+const t = T.prog;
+const first = t.groups[0].list[1];
+---
+<section class="band dark" id="programme">
+  <div class="head">
+    <h2>{t.title}</h2>
+    <p class="lead">{t.lead}</p>
+  </div>
+  <div class="screen js"><canvas aria-hidden="true"></canvas></div>
+  {/* One choice, so the keyboard gets one stop and the arrow keys. Every text is visible without choosing */}
+  <fieldset>
+    <legend class="sr">{t.pick}</legend>
+    <i class="line" aria-hidden="true"></i>
+    {t.groups.map((g) => (
+      <h3>{g.name}</h3>
+      <ul>
+        {g.list.map((p) => (
+          <li><label>
+            <input type="radio" name="part" value={p.icon} checked={p === first}>
+            <b>{p.name}</b><span>{p.text}</span>
+          </label></li>
+        ))}
+      </ul>
+    ))}
+  </fieldset>
+</section>
+
+<script>import '@/scripts/programme';</script>
+
+<style>
+/* The orange line starts at the first stop and runs out of the section into the orange one below */
+section{display:grid;grid-template:auto 1fr/minmax(0,6fr) minmax(0,6fr);gap:0 clamp(32px,6vw,110px);padding-bottom:0}
+h2{max-width:8em}
+.screen{grid-area:2/1;position:sticky;top:88px;align-self:start;height:clamp(300px,31vw,480px);margin:12px 0 clamp(48px,6vw,96px)}
+canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+fieldset{--x:11px;position:relative;grid-area:1/2/3/3;margin:0;padding:0 0 clamp(56px,6vw,96px);border:0}
+.line{position:absolute;left:calc(var(--x) - 1.5px);top:12px;bottom:0;width:3px;background:var(--or-light);transform-origin:0 0}
+h3{padding:0 0 10px 46px;font-size:17px;font-weight:600;color:#c9cace}
+ul+h3{padding-top:clamp(20px,2.4vw,36px)}
+label{position:relative;display:block;padding:clamp(9px,.85vw,14px) 0 clamp(9px,.85vw,14px) 46px;cursor:pointer}
+b{display:block;font-size:clamp(23px,2.3vw,36px);font-weight:600;letter-spacing:-.035em;line-height:1.12}
+span{display:block;margin-top:4px;color:#c9cace;text-wrap:balance}
+/* A stop on the line */
+input{appearance:none;position:absolute;left:0;top:calc(clamp(9px,.85vw,14px) + clamp(23px,2.3vw,36px)*.56 - 11px);width:22px;height:22px;margin:0;border:5px solid var(--ink);border-radius:50%;background:#fff;cursor:pointer;transition:background .2s,border-width .2s var(--ease)}
+input:checked{border-width:0;background:var(--or-light)}
+@media(hover:hover){label:hover input:not(:checked){border-width:3px}}
+@media(scripting:none){input{pointer-events:none}input:checked{border-width:5px;background:#fff}label{cursor:auto}}
+@media(max-width:820px){
+section{display:block}
+.lead{margin-bottom:14px}
+/* The picture stays under the header while the list passes, it is never in the way of scrolling */
+.screen{top:64px;z-index:1;height:clamp(128px,20svh,170px);margin:0 calc(var(--pad)*-1) 18px;padding:12px var(--pad);background:var(--ink)}
+}
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference){
+fieldset{view-timeline:--list block}
+/* The end of the line stays at 62% of the screen height while the list passes */
+.line{animation:grow linear both;animation-timeline:--list;animation-range:entry-crossing calc(0% + 38vh) entry-crossing calc(100% + 38vh)}
+}
+}
+@keyframes grow{from{transform:scaleY(0)}}
+</style>

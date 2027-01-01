@@ -1,0 +1,19 @@
+---
+import Countdown from './Countdown.astro';
+import Join from './Join.astro';
+import { EVENT } from '@/data/event';
+import { T } from '@/data/text';
+---
+<section class="band">
+  {EVENT.date && <Countdown date={EVENT.date} />}
+  <h2>{T.come.title}</h2>
+  <Join />
+</section>
+
+<style>
+section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 48px;padding-block:clamp(48px,5vw,84px);background:var(--or-light)}
+h2{max-width:10em}
+/* the orange button would disappear on orange */
+section :global(.btn){background:var(--ink);color:#fff}
+@media(hover:hover){section :global(.btn:hover){background:#fff;color:var(--ink)}}
+</style>

@@ -1,0 +1,46 @@
+---
+// Days until the event, in dots. It is on the page only when EVENT.date is set.
+// The number is known only in the browser, so the block stays hidden until the script fills it in.
+import { T } from '@/data/text';
+
+type Props = { date: string };
+const t = T.come;
+---
+<div data-date={Astro.props.date} data-one={t.day[0]} data-many={t.day[1]} data-today={t.today} hidden>
+  <canvas aria-hidden="true"></canvas>
+  <p><span class="sr"></span><span></span></p>
+</div>
+
+<script>
+import { daysLeft } from '@/data/event';
+import { word } from '@/lib/raster';
+import { dotField } from '@/scripts/dots';
+
+const box = document.querySelector<HTMLElement>('[data-date]')!;
+const cv = box.querySelector('canvas')!, [number, words] = box.querySelectorAll('span');
+const { date, one, many, today } = box.dataset;
+let show: ReturnType<typeof dotField> | undefined, was = NaN;
+const tick = () => {
+  const n = daysLeft(date!);
+  if (n === was) return;
+  was = n;
+  box.hidden = n < 0;
+  if (n < 0) return;
+  cv.hidden = n === 0;
+  number.textContent = n ? `${n} ` : '';
+  words.textContent = n ? (n === 1 ? one! : many!) : today!;
+  if (!n) return;
+  const picture = word(String(n), 0.86);
+  if (show) show(picture);
+  else show = dotField(cv, { gap: (w) => (w < 640 ? w / 46 : Math.max(9, w / 128)), ink: '#131416', dim: '#c96a0c', hot: '#ffffff' }, picture);
+};
+tick();
+setInterval(tick, 60000);
+</script>
+
+<style>
+div{width:100%}
+canvas{display:block;width:100%;height:clamp(200px,24vw,380px);cursor:crosshair;touch-action:pan-y}
+canvas[hidden]{display:none}
+p{margin-top:12px;font-size:clamp(20px,2vw,30px);font-weight:600;letter-spacing:-.02em}
+</style>

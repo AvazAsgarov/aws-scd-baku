@@ -1,0 +1,26 @@
+---
+import { T } from '@/data/text';
+import Base from '@/layouts/Base.astro';
+
+const t = T.lost;
+---
+<Base title={t.title}>
+  <main class="band dark" id="top">
+    <canvas class="js" data-word={t.code} aria-hidden="true"></canvas>
+    <h1>{t.title}</h1>
+    <p class="lead">{t.text}</p>
+    <a class="btn hot" href="/">{t.home}</a>
+  </main>
+</Base>
+
+<script>
+import { word } from '@/lib/raster';
+import { dotField } from '@/scripts/dots';
+
+const cv = document.querySelector<HTMLCanvasElement>('[data-word]')!;
+dotField(cv, { gap: (w) => (w < 640 ? w / 46 : Math.max(9, w / 110)), ink: '#ffffff', dim: '#4a4d53', hot: '#fb8a1c' }, word(cv.dataset.word!));
+</script>
+
+<style>
+canvas{display:block;width:100%;height:clamp(200px,34vw,460px);margin-bottom:28px;touch-action:pan-y}
+</style>

@@ -1,0 +1,67 @@
+---
+import { SPEAKERS } from '@/data/speakers';
+import { LINKS, T } from '@/data/text';
+
+const t = T.spk;
+const SITES: Record<string, string> = { 'linkedin.com': 'LinkedIn', 'github.com': 'GitHub', 'instagram.com': 'Instagram', 'x.com': 'X', 'youtube.com': 'YouTube', 'medium.com': 'Medium' };
+/** "LinkedIn" for a profile there, otherwise the address itself: "example.com" */
+const site = (url: string) => {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return SITES[host.split('.').slice(-2).join('.')] || host;
+};
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
+---
+<section class="band" id="speakers">
+  <h2>{t.title}</h2>
+  <ul>
+    {SPEAKERS.map((p) => (
+      <li>
+        <div class="photo">
+          {p.photo ? <img src={p.photo} alt="" width="600" height="750" loading="lazy"> : <canvas class="js" data-initials={initials(p.name)} aria-hidden="true" />}
+        </div>
+        <div>
+          <h3>{p.name}</h3>
+          <p>{p.role}</p>
+          <p class="talk">{p.topic || t.soon}</p>
+          {p.link && <a href={p.link} target="_blank" rel="noopener" aria-label={`${p.name}, ${site(p.link)}`}>{site(p.link)}</a>}
+        </div>
+      </li>
+    ))}
+    <li class="call">
+      <h3>{t.call}</h3>
+      <p>{t.callText}</p>
+      <a class="btn" href={LINKS.contact} target="_blank" rel="noopener">{T.contact}</a>
+    </li>
+  </ul>
+</section>
+
+{SPEAKERS.some((p) => !p.photo) && <script>
+import { word } from '@/lib/raster';
+import { dotField } from '@/scripts/dots';
+
+for (const cv of document.querySelectorAll<HTMLCanvasElement>('[data-initials]'))
+  dotField(cv, { gap: (w) => w / 22, ink: '#131416', dim: '#cfd0cb', hot: '#f04e00' }, word(cv.dataset.initials!, 0.8));
+</script>}
+
+<style>
+section{padding-bottom:clamp(28px,3.4vw,56px)}
+/* Three columns, two on a tablet, one on a phone. The call is the last item and takes the rest of its row,
+   or a whole row when there is no rest */
+ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3vw,48px);margin-top:clamp(28px,3vw,48px)}
+li{display:grid;grid-template-columns:clamp(104px,10vw,152px) minmax(0,1fr);gap:clamp(16px,1.6vw,24px);padding:clamp(18px,1.8vw,26px) 0 clamp(28px,3vw,44px);border-top:2px solid var(--ink)}
+.photo{align-self:start;aspect-ratio:4/5;overflow:hidden;border-radius:5px;background:var(--grey)}
+img,canvas{display:block;width:100%;height:100%;object-fit:cover}
+h3{font-size:clamp(22px,1.9vw,30px);font-weight:600;letter-spacing:-.035em;line-height:1.1;text-wrap:balance}
+p{margin-top:6px}
+.talk{font-weight:500}
+li a:not(.btn){display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+.call{display:block}
+.call h3{font-size:clamp(26px,2.7vw,42px)}
+.call .btn{margin-top:20px}
+@media(min-width:1001px){
+.call:nth-child(3n+2){grid-column:span 2}
+.call:nth-child(3n+1){grid-column:1/-1}
+}
+@media(max-width:1000px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}.call:nth-child(odd){grid-column:1/-1}}
+@media(max-width:700px){ul{grid-template-columns:minmax(0,1fr)}.call{grid-column:auto!important}}
+</style>
