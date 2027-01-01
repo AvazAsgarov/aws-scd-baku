@@ -14,7 +14,8 @@ A minute or two after a merge, open the site in a private window:
 - [ ] The [home page](https://aws-scd-oyu.vercel.app) opens and shows your change.
 - [ ] The globe turns and its pause button works.
 - [ ] The main button opens the right page.
-- [ ] Choosing a part of the programme changes the dot picture.
+- [ ] Pointing at a session changes the dot picture, and pressing it adds it to "My plan".
+- [ ] "Save as an image" and the share card download a picture. On a phone they open the share sheet.
 - [ ] Both walking routes show on the map, and "Copy address" works.
 - [ ] The game starts, can be played to the end and closes.
 - [ ] Speaker photos and sponsor logos are visible.

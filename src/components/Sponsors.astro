@@ -16,6 +16,10 @@ const t = T.sp;
       );
     })}
   </ul>
+  <div class="next">
+    <canvas class="js" data-sign={t.next} aria-hidden="true"></canvas>
+    <p>{t.nextText}</p>
+  </div>
   <div class="offer">
     <div>
       <h3>{t.cta}</h3>
@@ -25,6 +29,20 @@ const t = T.sp;
     <dl>{t.offer.map(([what, how]) => <div><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
   </div>
 </section>
+
+<script>
+import { word, type Paint } from '@/lib/raster';
+import { dotField } from '@/scripts/dots';
+
+/** One line on a wide field. On a phone the words go on two lines, so that the letters stay readable */
+const sign = (text: string): Paint => (c, cols, rows) => {
+  const [first, ...rest] = text.split(' ');
+  if (!rest.length || cols > rows * 4) return word(text, 0.9)(c, cols, rows);
+  word(first, 0.86)(c, cols, rows / 2); c.translate(0, rows / 2); word(rest.join(' '), 0.86)(c, cols, rows / 2);
+};
+const cv = document.querySelector<HTMLCanvasElement>('[data-sign]')!;
+dotField(cv, { gap: (w) => (w < 640 ? w / 52 : w / 118), ink: '#131416', dim: '#cfd0cb', hot: '#f04e00' }, sign(cv.dataset.sign!));
+</script>
 
 <style>
 section{padding-top:0;scroll-margin-top:clamp(24px,3vw,48px)}
@@ -37,7 +55,11 @@ img{display:block;flex:none;width:auto;height:calc(var(--k)*var(--s));transform-
 .logo[data-name] img{height:1.25em}
 @media(hover:hover){a.logo:hover img{transform:scale(1.04)}}
 
-.offer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(28px,5vw,80px);align-items:start;padding-top:clamp(28px,3vw,48px)}
+.next{padding-top:clamp(20px,2.2vw,32px);border-top:2px solid var(--ink)}
+.next canvas{display:block;width:100%;height:clamp(150px,15.6vw,250px);cursor:crosshair;touch-action:pan-y}
+.next p{margin-top:14px;font-weight:500}
+
+.offer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(28px,5vw,80px);align-items:start;padding-top:clamp(40px,4.6vw,76px)}
 h3{max-width:11em;font-size:clamp(26px,2.7vw,42px);font-weight:600;letter-spacing:-.04em;line-height:1.05;text-wrap:balance}
 h3+p{max-width:22em;margin-top:12px}
 .btn{margin-top:24px}
@@ -47,6 +69,7 @@ dt{font-size:clamp(19px,1.5vw,23px);font-weight:600;letter-spacing:-.025em;line-
 @media(max-width:640px){
 ul,ul:is([data-n="2"],[data-n="4"]){--k:104px;grid-template-columns:minmax(0,1fr);padding:12px 0}
 .logo{min-height:0;margin:14px 0}
+.next canvas{height:190px}
 dl>div{grid-template-columns:minmax(0,1fr)}
 }
 </style>

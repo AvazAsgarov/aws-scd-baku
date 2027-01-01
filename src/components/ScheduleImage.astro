@@ -1,0 +1,42 @@
+---
+// The schedule or the visitor's plan as a picture. The dialog is on the page, its code comes with the first press
+// (scripts/schedule-image.ts).
+import Choice from './Choice.astro';
+import { HALLS } from '@/data/schedule';
+import { IMAGE as t, SHAPES } from '@/data/share';
+import { T } from '@/data/text';
+---
+<dialog aria-labelledby="image-title" data-saved={t.saved} data-broken={t.broken} data-share={t.share}>
+  <div class="in">
+    <div class="head"><h3 id="image-title">{t.title}</h3><button type="button" data-close>{t.close}</button></div>
+    <div class="pic"><canvas role="img" aria-label={t.alt} width="1080" height="1350"></canvas></div>
+    <div class="ctl">
+      <Choice name="what" label={t.which} shown on="all" list={{ all: t.full, ...Object.fromEntries(Object.entries(HALLS).map(([id, h]) => [id, h.name])), mine: T.prog.plan }} />
+      <Choice name="shape" label={t.shape} shown on="post" list={SHAPES} />
+    </div>
+    <div class="go"><button type="button" class="btn" data-go disabled>{t.save}</button><p role="status"></p></div>
+  </div>
+</dialog>
+
+<style>
+dialog{width:min(880px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:6px;background:#fff;color:var(--ink);overscroll-behavior:contain;--ring:var(--ink)}
+dialog::backdrop{background:#131416cc}
+.in{display:grid;grid-template:auto auto 1fr/minmax(0,1fr) minmax(0,1fr);gap:18px clamp(20px,3vw,36px);padding:clamp(14px,2.2vw,28px)}
+.pic{grid-area:1/1/4/2;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;height:min(560px,calc(100dvh - 90px));padding:12px;border-radius:5px;background:var(--grey)}
+canvas{display:block;max-width:100%;max-height:100%;min-height:0;border-radius:4px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h3{font-size:clamp(21px,2vw,27px);font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.head button{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.ctl{display:grid;gap:8px;justify-items:start;align-content:start}
+.ctl>:global(span){font-weight:600}
+.ctl>:global(span:not(:first-child)){margin-top:12px}
+.go .btn{width:100%}
+.go .btn:disabled{opacity:.5}
+.go p{min-height:1.5em;margin-top:8px;font-size:15px}
+@media(max-width:720px){
+.in{display:block}
+.pic{height:min(42dvh,400px);margin:8px 0 12px;padding:8px}
+.ctl :global(button){min-height:44px;padding:6px 12px;font-size:16px}
+.go{position:sticky;bottom:0;margin-top:12px;padding:8px 0;background:#fff}
+}
+</style>

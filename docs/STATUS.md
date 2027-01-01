@@ -6,7 +6,7 @@ As of 2 January 2027. Update this page when something here changes.
 
 - **Version 3** is the current version: a shorter page, built with Astro instead of Next.js. The [Releases page](https://github.com/AvazAsgarov/aws-scd-baku/releases) says what changed for visitors.
 - **The site** is at https://aws-scd-oyu.vercel.app, in Avaz Asgarov's Vercel account. A merge to `main` goes live by itself. Web Analytics and Speed Insights are on.
-- **The programme is preliminary.** It has topics but no times, halls or speakers. The timetable, personal plans, schedule image and share card of version 2 were taken out until the programme and registration are confirmed. [They can come back.](ARCHITECTURE.md#bringing-back-the-timetable)
+- **The schedule is a draft.** Times and halls are on the page, marked as a draft, without speakers. Personal plans, the schedule image and the share card of version 2 are back. [How they work](ARCHITECTURE.md#schedule-and-share-card)
 - **Two small games** are on the site: "Keep Baku online" in the hero and a flying cloud on the 404 page. [How they work](ARCHITECTURE.md#games)
 - **Registration** is not open. The main button says "Get the date on Luhive" and opens our general Luhive page.
 
@@ -18,7 +18,7 @@ As of 2 January 2027. Update this page when something here changes.
 | --- | --- | --- |
 | Exact date | [`date`](CONTENT.md#date) | Organisers |
 | Registration on the event's own Luhive page | [`registerUrl`](CONTENT.md#registration) | Organisers |
-| Final programme, with times and halls | [`src/data/text.ts`](CONTENT.md#programme) | Organisers |
+| Final times and halls | [`src/data/schedule.ts`](CONTENT.md#schedule) | Organisers |
 | Speakers and topics. One speaker is listed, Avaz Asgarov, without a topic | [`src/data/speakers.ts`](CONTENT.md#new-speaker) | Organisers |
 | An email address for speakers and sponsors. The button opens Instagram for now | [`contactEmail`](CONTENT.md#contact-address) | Organisers |
 | An answer from AWS. There is none yet | | AWS |

@@ -1,0 +1,7 @@
+---
+// The code of a game. Put it inside the <template> of the game: there the browser does not load it,
+// and scripts/games/load.ts finds its address on the first press.
+type Props = { game: 'baku' | 'wind' };
+---
+{Astro.props.game === 'baku' && <script>import '@/scripts/games/baku';</script>}
+{Astro.props.game === 'wind' && <script>import '@/scripts/games/wind';</script>}

@@ -1,13 +1,10 @@
-// All wording on the site, except the venue (venue.ts).
-import type { Icon } from '@/lib/icons';
-import { EVENT } from './event';
+// All wording on the site, except the venue (venue.ts), the schedule (schedule.ts) and the share card (share.ts).
+import { EVENT, midnight, TARGET } from './event';
 import { VENUE } from './venue';
 
 const open = Boolean(EVENT.registerUrl);
-
-/** One line of the programme. icon: a dot picture in lib/icons.ts */
-type Part = { icon: Icon; name: string; text: string };
-const part = (icon: Icon, name: string, text: string): Part => ({ icon, name, text });
+const baku = (format: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...format, timeZone: 'Asia/Baku' }).format(midnight(TARGET));
+const MONTH = baku({ month: 'long' });
 
 export const T = {
   host: VENUE.host,
@@ -21,10 +18,10 @@ export const T = {
   soon: 'Registration opens soon',
   nav: {
     label: 'Main menu', open: 'Menu', close: 'Close',
-    links: { programme: 'Programme', speakers: 'Speakers', sponsors: 'Sponsors', venue: 'Venue', faq: 'FAQ' },
+    links: { schedule: 'Schedule', speakers: 'Speakers', sponsors: 'Sponsors', venue: 'Venue', faq: 'FAQ', card: 'Your card' },
   },
   hero: {
-    month: 'April 2027', tba: 'exact date coming soon', free: 'Free', who: 'for all students',
+    month: 'April 2027', tba: 'exact day soon', free: 'Free', who: 'for all students',
     city: 'Baku skyline: Ismailiyya Palace, Maiden Tower, Flame Towers and Heydar Aliyev Center',
     globe: 'Globe with lines from Baku to AWS regions around the world',
     here: 'Baku, we are here', pause: 'Pause the globe', play: 'Spin the globe',
@@ -39,26 +36,32 @@ export const T = {
     ],
   },
   prog: {
-    title: 'Preliminary programme',
-    lead: 'This is our plan so far. Topics can still change, and we will add the times later.',
-    pick: 'Choose a part of the day to see its picture',
-    groups: [
-      { name: 'Learn', list: [
-        part('mic', 'Keynote', 'What students can do with cloud and AI'),
-        part('cloud', 'Your first AWS project', 'We open an account and put a site online'),
-        part('chat', 'Amazon Bedrock workshop', 'You build an AI assistant that knows your files. Bring a laptop'),
-        part('loop', 'Serverless and CI/CD', 'You push the code, the site updates itself'),
-      ] },
-      { name: 'Meet', list: [
-        part('bolt', 'Lightning talks', 'Students show their projects'),
-        part('steps', 'Panel: your first job', 'Companies and graduates talk, you ask questions'),
-        part('people', 'Networking', 'Stands, coffee and a chat'),
-      ] },
-    ],
+    title: 'Schedule', draft: 'Draft times. They can still change.',
+    image: 'Save as an image', failed: 'Could not load, try again',
+    filter: 'Show one hall', all: 'All', list: 'Sessions. Press one to add it to your plan', to: 'to', now: 'on now',
+    pair: 'Two at the same time, choose one', swap: 'Swap', learn: 'You will learn',
+    plan: 'My plan', empty: 'Press what you want to come to. It is saved here, on your device.',
+    added: 'Added: #', removed: 'Removed: #', swapped: '# replaced @, they are at the same time.', cleared: 'Your plan is empty',
+    show: 'Show', hide: 'Hide', share: 'Save as an image', copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy', calendar: 'Add to calendar', clear: 'Clear',
   },
   come: {
     title: 'Come for one talk or the whole day',
-    day: ['day until we meet', 'days until we meet'], today: 'We meet today',
+  },
+  // The countdown. # is the date or the number. Without JavaScript only `plain` is there
+  count: {
+    day: EVENT.date ? ['day until we meet', 'days until we meet'] : [`day until ${MONTH}`, `days until ${MONTH}`],
+    // beside the date at the top of the page
+    hero: [EVENT.date ? 'tomorrow' : 'in 1 day', 'in # days', 'today'],
+    plain: EVENT.date ? 'We meet on #' : 'We meet in #',
+    note: EVENT.date ? 'We meet on #.' : `We count to ${baku({ day: 'numeric', month: 'long' })} for now. When the exact day is set, we count to that.`,
+    // the word at the end of the line of days
+    end: EVENT.date ? baku({ day: 'numeric', month: 'long' }) : MONTH,
+    clock: 'The line moves up at midnight in Baku, in',
+    run: `Run to ${MONTH}`,
+    // the count is at zero
+    now: EVENT.date ? 'We meet today' : 'This is the month',
+    nowNote: EVENT.date ? 'The line is over. Come in.' : 'The exact day is still coming.',
+    over: 'Thank you for coming', overNote: 'We met on #.',
   },
   spk: {
     title: 'Speakers', soon: 'Topic coming soon',
@@ -68,6 +71,8 @@ export const T = {
   sp: {
     title: 'Sponsors', cta: 'Meet your future colleagues',
     ask: 'We expect 200+ students. Take one of these or all four.',
+    // drawn in dots
+    next: 'WHO IS NEXT?', nextText: 'More sponsors will be announced. Your company can be one of them.',
     offer: [
       ['Stand', 'Talk to students face to face all day'],
       ['Workshop', 'Let students try your technology'],
@@ -81,6 +86,8 @@ export const T = {
       ['Is it free?', 'Yes. There is nothing to pay.'],
       ['Can I come from another university?', 'Yes. Students of every university are welcome.'],
       ['Do I need to know how to code?', 'No. The cloud and career talks are for complete beginners. For the workshop, being able to read simple code is enough.'],
+      ['What should I bring?', 'If you join the workshop, a laptop and a charger. If not, you don’t need anything.'],
+      ['Do I have to stay until the end?', 'No. Come to what interests you and leave when you want.'],
       ['What about registration?', open
         ? 'It is open. Press “Register” on this page.'
         : EVENT.date ? 'It is not open yet. We will post the link here and on Luhive.'

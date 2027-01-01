@@ -13,7 +13,7 @@ const shape = (c: Ctx, ...pts: [number, number][]) => { c.beginPath(); pts.forEa
 /** Everything drawn after this makes a hole */
 const cut = (c: Ctx) => { c.globalCompositeOperation = 'destination-out'; };
 
-export type Icon = 'mic' | 'cloud' | 'chat' | 'loop' | 'bolt' | 'steps' | 'people';
+export type Icon = 'mic' | 'cloud' | 'chat' | 'loop' | 'bolt' | 'steps' | 'people' | 'badge' | 'sun' | 'cup' | 'flames';
 
 export const ICONS: Record<Icon, Paint> = {
   // A cloud with an arrow going up into it
@@ -59,5 +59,30 @@ export const ICONS: Record<Icon, Paint> = {
     c.lineWidth = 2.6; c.beginPath(); c.moveTo(12, 13); c.arc(22, 14, 10, Math.PI, 0, true); c.lineTo(32, 13); c.stroke();
     c.fillRect(20.7, 24, 2.6, 7); c.fillRect(14, 30.6, 16, 3);
     cut(c); for (const y of [7, 11]) c.fillRect(16.5, y, 5.5, 1.3);
+  }),
+  // A name badge on a ribbon
+  badge: on((c) => {
+    c.lineWidth = 2.6; c.beginPath(); c.moveTo(13, 0); c.lineTo(22, 10); c.lineTo(31, 0); c.stroke();
+    c.beginPath(); c.roundRect(9, 9, 26, 25, 3.5); c.fill();
+    cut(c);
+    c.fillRect(18, 11.5, 8, 2.2); disc(c, 22, 20, 3.6); c.beginPath(); c.arc(22, 31, 6.4, Math.PI, 0); c.fill();
+  }),
+  // The day begins
+  sun: on((c) => {
+    c.beginPath(); c.arc(22, 27, 10, Math.PI, 0); c.fill();
+    c.fillRect(2, 29.5, 40, 2.8);
+    c.lineWidth = 2.8;
+    for (const a of [0.12, 0.31, 0.5, 0.69, 0.88]) { const x = -Math.cos(a * Math.PI), y = -Math.sin(a * Math.PI); c.beginPath(); c.moveTo(22 + x * 14, 27 + y * 14); c.lineTo(22 + x * 21, 27 + y * 21); c.stroke(); }
+  }),
+  cup: on((c) => {
+    c.beginPath(); c.roundRect(8, 13, 23, 17, [1, 1, 7, 7]); c.fill();
+    c.lineWidth = 3; c.beginPath(); c.arc(31, 19.5, 5, -1.3, 1.5); c.stroke();
+    c.fillRect(5, 31.6, 29, 2.4);
+    c.lineWidth = 2.4; for (const x of [14, 20, 26]) { c.beginPath(); c.moveTo(x, 9.5); c.quadraticCurveTo(x - 3.5, 6.5, x, 4.5); c.quadraticCurveTo(x + 2.5, 2.5, x, 0); c.stroke(); }
+  }),
+  // The Flame Towers: the day ends
+  flames: on((c) => {
+    const tower = (x: number, w: number, top: number, tip: number) => { c.beginPath(); c.moveTo(x, 34); c.quadraticCurveTo(x - 1, 15 + top / 2, x + tip, top); c.quadraticCurveTo(x + w + 2, 14 + top / 2, x + w, 34); c.fill(); };
+    tower(5, 10.5, 2, 3.5); tower(17.5, 8.5, 11, 4.5); tower(28, 11, 0, 8);
   }),
 };

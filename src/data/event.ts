@@ -6,6 +6,8 @@ export const EVENT = {
   // Fill in when the day is known: '2027-04-15'. The page then shows the day and counts down to it,
   // and search engines get the event data.
   date: '',
+  // Known already. The countdown goes to the first day of this month until `date` is filled in
+  month: '2027-04',
   // The address of this site, written only here. The canonical link, previews, sitemap and robots.txt take it from here
   url: 'https://aws-scd-oyu.vercel.app',
   // Fill in when registration opens. Every main button then says "Register" and opens this address.
@@ -21,5 +23,9 @@ export const EVENT = {
   repository: 'https://github.com/AvazAsgarov/aws-scd-baku',
 };
 
+/** What the countdown goes to: the day itself, or the start of the month while the day is open */
+export const TARGET = EVENT.date || `${EVENT.month}-01`;
+/** Midnight in Baku at the start of a day. Baku is four hours ahead of UTC all year */
+export const midnight = (day: string) => Date.parse(`${day}T00:00:00+04:00`);
 /** Calendar days in Baku until `date`: 1 on the day before, 0 on the day itself, below 0 when it is over */
-export const daysLeft = (date: string) => Math.ceil((Date.parse(`${date}T00:00:00+04:00`) - Date.now()) / 864e5);
+export const daysLeft = (date: string, now = Date.now()) => Math.ceil((midnight(date) - now) / 864e5);

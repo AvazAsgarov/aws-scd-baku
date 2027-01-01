@@ -18,7 +18,7 @@ The site is in English. When you edit these files:
 - Texts sit between single quotes (`'`). For an apostrophe inside a text, use `’`: `'You don’t have to study at Odlar Yurdu.'`. A plain `'` breaks the code.
 - Afterwards, look at the site with `npm run dev`, then run `npm run typecheck`, `npm run build` and `npm run check:site`.
 
-On this page: [date](#date), [registration](#registration), [contact address](#contact-address), [programme](#programme), [new speaker](#new-speaker), [new sponsor](#new-sponsor), [questions](#questions), [number of students](#number-of-students), [venue and map](#venue-and-map), [link preview](#link-preview), [Google Search Console](#google-search-console)
+On this page: [date](#date), [registration](#registration), [contact address](#contact-address), [schedule](#schedule), [share card](#share-card), [new speaker](#new-speaker), [new sponsor](#new-sponsor), [questions](#questions), [number of students](#number-of-students), [venue and map](#venue-and-map), [link preview](#link-preview), [Google Search Console](#google-search-console)
 
 ## Date
 
@@ -30,8 +30,8 @@ date: '2027-04-15',
 
 These change by themselves:
 
-- The top of the page shows the exact day, and "exact date coming soon" goes away.
-- A countdown in dots appears in the orange section. It counts calendar days in Baku: 1 on the day before, "We meet today" on the day itself. The day after, it disappears.
+- The top of the page shows the exact day, and "exact day soon" goes away.
+- The countdown in the orange section moves from the first of the month (`month` in the same file) to the day. It counts calendar days in Baku: 1 on the day before, "We meet today" on the day itself, "Thank you for coming" after it.
 - While registration is closed, the main button says "Follow on Luhive" instead of "Get the date on Luhive", and the answer to "What about registration?" no longer says that we are settling the day.
 - The description for search engines includes the day, and Google gets the event data (schema.org).
 
@@ -64,17 +64,25 @@ Speakers and companies reach us through one button, which is in both the speaker
 contactEmail: 'name@example.com',
 ```
 
-## Programme
+## Schedule
 
-The programme is preliminary. It lists the parts of the day in two groups, "Learn" and "Meet", without times, halls or speakers. It is `prog.groups` in `src/data/text.ts`:
+Everything is in `src/data/schedule.ts`. To move a session, change its times:
 
 ```ts
-part('steps', 'Panel: your first job', 'Companies and graduates talk, you ask questions'),
+{ id: 'key', from: '10:20', to: '11:00', hall: 'main', icon: 'mic', name: 'Keynote', text: 'What students can do with cloud and AI' },
 ```
 
-The first value is the dot picture, then the name and a short description. Each part needs its own picture: there are seven in `src/lib/icons.ts` (`mic`, `cloud`, `chat`, `loop`, `bolt`, `steps`, `people`), and a new one has to be drawn there by someone who writes code.
+- Times are in 24 hours, always with two digits: `09:00`, not `9:00`. If something does not fit, the build stops and says which session is wrong.
+- Do not change an `id` once the site is live. Saved plans of visitors point to it.
+- `learn` has the three points under "You will learn". Leave it out when there is nothing to say.
+- `icon` is the dot picture, one of the names in `src/lib/icons.ts`. A new one has to be drawn there by someone who writes code.
+- Halls are in `HALLS` in the same file.
 
-Once the programme is confirmed, the timetable with personal plans can come back from version 2. See [Bringing back the timetable](ARCHITECTURE.md#bringing-back-the-timetable).
+**When the times are final,** set `DRAFT` to `false`. The sentence "Draft times. They can still change." then disappears from the page and from the saved image. Once [`date`](#date) is filled in, "Add to calendar" appears by itself.
+
+## Share card
+
+The words on the cards and the names of the designs are in `src/data/share.ts`. Date and place come from `event.ts` and `venue.ts`. How the cards are drawn: [Schedule and share card](ARCHITECTURE.md#schedule-and-share-card).
 
 ## New speaker
 

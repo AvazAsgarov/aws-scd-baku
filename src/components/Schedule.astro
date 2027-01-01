@@ -1,0 +1,207 @@
+---
+// The schedule: a timetable with three halls on wide screens, a list on smaller ones. It is one list in the order
+// of the day; the stylesheet places it. Sessions come from data/schedule.ts.
+import Choice from './Choice.astro';
+import ScheduleImage from './ScheduleImage.astro';
+import { EVENT } from '@/data/event';
+import { DRAFT, HALLS, SCHEDULE, check, clashes, minutes, type Hall, type Session } from '@/data/schedule';
+import { SPEAKERS } from '@/data/speakers';
+import { T } from '@/data/text';
+
+check();
+const t = T.prog;
+const halls = Object.keys(HALLS) as Hall[];
+const first = SCHEDULE.find((s) => s.learn) ?? SCHEDULE[0];
+
+// The timetable has one grid row between every two moments when something starts or ends. A row is as high as it is
+// long, unless the text in it needs more; registration and lunch are shorter because nothing runs beside them.
+const moments = [...new Set(SCHEDULE.flatMap((s) => [s.from, s.to]))].sort();
+const row = (time: string) => moments.indexOf(time) + 1;
+const rows = moments.slice(1).map((to, i) => {
+  const calm = SCHEDULE.some((s) => s.everyone && s.from <= moments[i] && s.to >= to);
+  return `minmax(${Math.round((minutes(to) - minutes(moments[i])) * (calm ? 1.1 : 1.7))}px,auto)`;
+}).join(' ');
+const starts = [...new Set(SCHEDULE.map((s) => s.from))];
+const place = (s: Session) => `grid-area:${row(s.from)}/${s.everyone ? 2 : halls.indexOf(s.hall) + 2}/${row(s.to)}/${s.everyone ? -1 : halls.indexOf(s.hall) + 3}`;
+const choices = (time: string) => SCHEDULE.filter((s) => s.from === time && !s.open);
+---
+<section class="band dark" id="schedule" data-name={EVENT.fullName} data-url={EVENT.url} data-date={EVENT.date || undefined}>
+  <div class="head">
+    <h2>{t.title}</h2>
+    {DRAFT && <p class="draft">{t.draft}</p>}
+    <button type="button" class="btn ghost js" data-image data-failed={t.failed}>{t.image}</button>
+  </div>
+
+  <div class="table">
+    <i class="line" aria-hidden="true"></i>
+    <div class="filter js"><Choice name="hall" label={t.filter} on="all" list={{ all: t.all, ...Object.fromEntries(halls.map((h) => [h, HALLS[h].name])) }} /></div>
+    <div class="halls">{halls.map((h, i) => <p style={`grid-column:${i + 2}`}><b>{HALLS[h].name}</b> {HALLS[h].text}</p>)}</div>
+    <ol aria-label={t.list} style={`--rows:${rows}`}>
+      {SCHEDULE.map((s, i) => (
+        <>
+          {s.from !== SCHEDULE[i - 1]?.from && <li class:list={['time', { look: s.from === first.from }]} data-time={s.from} style={`grid-area:${row(s.from)}/1/auto/-1`} aria-hidden="true">{s.from}</li>}
+          {choices(s.from)[0] === s && choices(s.from).length > 1 && <li class="pair">{t.pair}</li>}
+          <li class:list={['cell', { look: s === first, every: s.everyone, open: s.open }]} style={place(s)} data-id={s.id} data-hall={s.hall} data-icon={s.icon} data-from={s.from} data-to={s.to} data-clash={clashes(s).map((o) => o.id).join(' ') || undefined}>
+            <button type="button" aria-pressed="false" aria-describedby={`at-${s.id}`} disabled>{s.name}</button>
+            <span class="when" id={`at-${s.id}`}>{s.from} {t.to} {s.to}<span class="where">, {HALLS[s.hall].name}</span>{EVENT.date && <em hidden>{t.now}</em>}</span>
+            <span>{s.text}</span>
+            {SPEAKERS.filter((p) => p.session === s.id).map((p) => <b>{p.name}</b>)}
+            {s.learn && <details class="learn"><summary>{t.learn}</summary><ul>{s.learn.map((x) => <li>{x}</li>)}</ul></details>}
+            <i class="plus js" aria-hidden="true" data-swap={t.swap}></i>
+          </li>
+        </>
+      ))}
+    </ol>
+  </div>
+
+  <div class="side js">
+    <div class="screen"><canvas aria-hidden="true"></canvas></div>
+    {/* The points of the session you look at, again only for the eye: a screen reader finds them in the session */}
+    <div class="points" aria-hidden="true"></div>
+    <div class="plan" data-empty data-added={t.added} data-removed={t.removed} data-swapped={t.swapped} data-cleared={t.cleared}>
+      <h3>{t.plan} <span hidden></span></h3>
+      <button type="button" class="more" aria-expanded="false" data-other={t.hide}>{t.show}</button>
+      <p class="tip">{t.empty}</p>
+      <p class="say" hidden></p>
+      <ul></ul>
+      <div class="acts">
+        <button type="button" data-image data-failed={t.failed}>{t.share}</button>
+        {EVENT.date
+          ? <button type="button" data-do="calendar" data-host={T.host} data-failed={t.failed}>{t.calendar}</button>
+          : <button type="button" data-do="copy" data-done={t.copied} data-failed={t.copyFailed}>{t.copy}</button>}
+        <button type="button" data-do="clear">{t.clear}</button>
+      </div>
+      <p class="sr" role="status"></p>
+    </div>
+  </div>
+  <ScheduleImage />
+</section>
+
+<script>import '@/scripts/schedule';</script>
+
+<style>
+/* The orange line starts at the first stop and runs out of the section into the orange one below */
+section{display:grid;grid-template:auto 1fr/minmax(0,330px) minmax(0,1fr);gap:0 clamp(36px,4.4vw,76px);padding-bottom:0}
+.head{margin-bottom:20px}
+.head .btn{display:none}
+.draft{margin-top:12px;font-weight:600}
+.table{--x:11px;position:relative;grid-area:1/2/3/3;padding-bottom:clamp(48px,5vw,80px)}
+.line{position:absolute;left:calc(var(--x) - 1.5px);top:84px;bottom:0;width:3px;background:var(--or-light);transform-origin:0 0}
+.filter,.pair,.where{display:none}
+
+/* Timetable. Layers: hall names 3, sessions 1, sessions for everyone 2 */
+.halls,ol{display:grid;grid-template-columns:94px minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.95fr);column-gap:6px}
+ol{grid-template-rows:var(--rows)}
+.halls{position:sticky;top:64px;z-index:3;padding:4px 0 12px;background:var(--ink)}
+.halls p{grid-row:1;color:#c9cace;font-size:15px;line-height:1.35}
+.halls b{display:block;color:#fff;font-size:clamp(19px,1.6vw,23px);font-weight:600;letter-spacing:-.025em}
+.time{position:relative;padding-left:34px;border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent 34px,#ffffff33 0) 1;font-weight:600;font-variant-numeric:tabular-nums;line-height:22px}
+/* A stop on the line */
+.time::before,.cell::before{content:"";box-sizing:border-box;position:absolute;left:0;top:0;width:22px;height:22px;border:5px solid var(--ink);border-radius:50%;background:#fff;transition:background .2s,border-width .2s var(--ease)}
+.time.look::before,.cell.look::before{border-width:0;background:var(--or-light)}
+.cell::before{display:none}
+
+.cell{--bg:#26282d;position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:5px;padding:9px 14px 10px;border-radius:5px;background:var(--bg);font-size:16px;line-height:1.35;text-wrap:pretty;transition:background .2s,color .2s}
+.cell.every{--bg:#34373d;z-index:2}
+/* open for hours: a room of dots */
+.cell.open{--bg:#1b1c1f;background:linear-gradient(var(--bg),var(--bg)) 0 0/100% 148px no-repeat,radial-gradient(circle,#6b6f76 2px,#0000 2.6px) 50% 0/18px 18px var(--bg)}
+.cell button{margin-right:30px;padding:0;border:0;background:none;color:inherit;font-size:clamp(17px,1.35vw,20px);font-weight:600;letter-spacing:-.02em;line-height:1.2;text-align:left}
+/* the whole session can be pressed */
+.cell button::after{content:"";position:absolute;inset:0;border-radius:5px}
+.cell button:focus-visible{outline:0;scroll-margin-top:150px}
+.cell button:focus-visible::after{outline:3px solid #fff;outline-offset:-3px}
+.when{color:#c9cace;font-size:15px;font-variant-numeric:tabular-nums;transition:color .2s}
+.when em{margin-left:10px;color:var(--or-light);font-style:normal;font-weight:600}
+.cell b{font-weight:600}
+/* Wide screens show the points beside the timetable, for one session at a time. In the list they open in their session */
+.learn{position:relative;z-index:1;font-size:16px}
+.learn summary{display:flex;align-items:center;gap:8px;width:fit-content;min-height:36px;cursor:pointer;list-style:none;font-weight:600;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:5px}
+.learn summary::-webkit-details-marker{display:none}
+.cell.on summary{text-decoration-color:currentColor}
+.learn li,.points :global(li){position:relative;padding:2px 0 2px 18px}
+.learn li::before,.points :global(li::before){content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--or-light)}
+.cell.on .learn li::before{background:var(--ink)}
+.points{height:112px;margin-top:10px;font-size:16px;line-height:1.35}
+.points :global(b){display:block;margin-bottom:3px;font-weight:600}
+@media(min-width:1120px) and (scripting:enabled){.learn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.learn summary{display:none}}
+.plus{position:absolute;right:14px;top:13px;width:16px;height:16px;font-style:normal;transition:transform .35s var(--ease)}
+.plus::before,.plus::after{content:"";position:absolute;inset:7px 0;background:currentColor}
+.plus::after{transform:rotate(90deg)}
+.cell.on{--bg:var(--or-light);color:var(--ink)}
+.cell.on.open{background:linear-gradient(var(--bg),var(--bg)) 0 0/100% 148px no-repeat,radial-gradient(circle,#a85608 2px,#0000 2.6px) 50% 0/18px 18px var(--bg)}
+.cell.on :is(.when,em){color:inherit}
+.cell.on button:focus-visible::after{outline-color:var(--ink)}
+.cell.on .plus{transform:rotate(45deg)}
+/* At the same time as something in the plan: pressing it swaps the two */
+.cell.clash{color:#c9cace}
+.clash button{margin-right:54px}
+.clash .plus{width:auto;height:auto;top:11px;font-size:15px;font-weight:600;line-height:1.2;color:var(--or-light)}
+.clash .plus::before{content:attr(data-swap);position:static;background:none}
+.clash .plus::after{content:none}
+@media(hover:hover){.cell:not(.on,.open):hover{--bg:#42464e}.cell.open:not(.on):hover{--bg:#2b2d32}}
+@media(scripting:none){.cell button{margin:0}}
+
+.side{position:sticky;top:84px;grid-area:2/1;align-self:start;margin-bottom:clamp(48px,5vw,80px)}
+canvas{display:block;width:100%;height:196px;cursor:crosshair;touch-action:pan-y}
+.plan{margin-top:14px;padding-top:14px;border-top:2px solid #fff}
+h3{font-size:21px;font-weight:600;letter-spacing:-.025em}
+h3 span{margin-left:4px;padding:1px 9px;border-radius:4px;background:var(--or-light);color:var(--ink);font-size:16px;letter-spacing:0}
+.tip,.say{margin-top:6px;color:#c9cace;font-size:16px;line-height:1.4}
+.say{color:var(--or-light);font-weight:600}
+.plan:not([data-empty]) .tip,[data-empty] :is(ul,[data-do]),.more{display:none}
+.plan ul{max-height:max(96px,100svh - 600px);margin-top:8px;overflow:auto;font-size:16px;line-height:1.35;scrollbar-width:thin}
+.plan :global(li){display:flex;gap:12px;padding:3px 0}
+.plan :global(li b){flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts button{min-height:44px;padding:6px 14px;border:0;border-radius:6px;background:none;box-shadow:inset 0 0 0 2px currentColor;font-size:16px;font-weight:600}
+@media(hover:hover){.acts button:hover{background:var(--or-light);color:var(--ink);box-shadow:none}}
+
+/* A list: the sessions are stops on the line themselves */
+@media(max-width:1119px){
+section{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.halls,.time,.points{display:none}
+.where{display:inline}
+.line{top:80px}
+.filter{display:block;padding-bottom:16px;background:var(--ink);position:relative}
+.filter :global(.seg){flex-wrap:nowrap;gap:6px}
+.filter :global(button){flex:1 1 auto;min-height:44px;padding:6px 4px;font-size:15px;white-space:nowrap}
+@media(hover:hover){.filter :global(button:hover){background:#ffffff26}}
+.filter :global(button[aria-pressed=true]){background:#fff;color:var(--ink);box-shadow:none}
+ol{display:block}
+.pair{display:block;margin:10px 0 2px 44px;color:#c9cace;font-size:15px}
+.cell,.cell:is(.open,.every){--bg:transparent;margin:0 0 4px 30px;padding:10px 44px 11px 14px;background:var(--bg);font-size:17px}
+.cell button{margin:0}
+.cell.on:is(.cell,.open,.every){--bg:var(--or-light);background:var(--bg)}
+.cell::before{display:block;left:-30px;top:12px}
+.cell button{font-size:clamp(21px,2.5vw,25px);letter-spacing:-.03em;line-height:1.15}
+.plus{top:16px}
+.clash .plus{top:15px}
+ol[data-hall] .pair,ol[data-hall=main] .cell:not([data-hall=main],.every),ol[data-hall=workshop] .cell:not([data-hall=workshop],.every),ol[data-hall=second] .cell:not([data-hall=second]){display:none}
+@media(hover:hover){.cell:is(.cell,.open,.every):not(.on):hover{--bg:#26282d}}
+}
+/* Phones: the picture stays under the header while the list passes, the plan waits at the bottom */
+@media(max-width:820px){
+section{display:flex;flex-direction:column}
+.head .btn{display:inline-flex;min-height:46px;margin-top:16px;padding:6px 18px}
+.side{display:contents}
+.screen{order:1;position:sticky;top:64px;z-index:3;margin:0 calc(var(--pad)*-1) 12px;padding:8px var(--pad) 10px;background:var(--ink)}
+canvas{height:clamp(84px,14svh,124px)}
+.table{order:2;padding-bottom:96px}
+.cell button:focus-visible{scroll-margin:220px 0 90px}
+.plan{order:3;position:sticky;bottom:10px;z-index:4;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;margin:-84px -8px 18px;padding:9px 9px 9px 16px;border:0;border-radius:6px;background:#fff;color:var(--ink);--ring:var(--ink)}
+.plan[data-empty],.plan:not([data-open]) :is(ul,.acts){display:none}
+.say{grid-row:2;grid-column:1/-1;margin:0 0 4px;color:inherit;font-size:15px;line-height:1.3}
+.more{display:block;min-height:44px;padding:6px 14px;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.plan ul{grid-column:1/-1;max-height:38svh;margin:4px 0 0}
+.acts{grid-column:1/-1;margin:12px 7px 7px 0}
+.acts button{flex:1 1 auto}
+}
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference){
+.table{view-timeline:--day block}
+/* The end of the line stays at 62% of the screen height while the day passes */
+.line{animation:grow linear both;animation-timeline:--day;animation-range:entry-crossing calc(0% + 38vh) entry-crossing calc(100% + 38vh)}
+}
+}
+@keyframes grow{from{transform:scaleY(0)}}
+</style>

@@ -8,6 +8,8 @@ How the site is built and why. For the look, see [DESIGN.md](DESIGN.md). For edi
 src/data/event.ts      facts: date, links, contact address
 src/data/text.ts       all wording except the venue
 src/data/venue.ts      wording of the venue section
+src/data/schedule.ts   halls, sessions and times
+src/data/share.ts      wording of the share card and the schedule image
 src/data/speakers.ts   confirmed speakers
 src/data/sponsors.ts   sponsors and their logo files
 src/assets/map.json    walking routes, written by scripts/map.mjs
@@ -24,7 +26,7 @@ dist/                  plain HTML, CSS and small script files
 
 There is no database, API or CMS. A content change is a code change and a new deploy.
 
-Two empty values in `event.ts` decide most of what the page says. Filling in `date` shows the day, puts the countdown on the page and adds the schema.org event in `Base.astro`. Filling in `registerUrl` turns every main button into "Register". `text.ts` picks the words for both. "April" is plain text in `text.ts` and in the cover script and must be checked by hand.
+Two empty values in `event.ts` decide most of what the page says. Filling in `date` shows the day, moves the countdown from the first of `month` to it and adds the schema.org event in `Base.astro`. Filling in `registerUrl` turns every main button into "Register". `text.ts` picks the words for both. "April" is plain text in `text.ts` and in the cover script and must be checked by hand.
 
 ## Framework
 
@@ -53,18 +55,21 @@ The height also fell because sections were merged and removed.
 | `scripts/globe.ts` | The globe and its pause button |
 | `scripts/flames.ts` | Fire and flag on the Flame Towers, and the word `baku` |
 | `scripts/dots.ts` | A field of dots that shows a picture and changes into the next one |
-| `scripts/programme.ts` | Chooses the picture for the part of the programme under the mouse, the keyboard focus or, on a phone, the scroll position |
+| `scripts/schedule.ts` | Chooses the dot picture for the session under the mouse, the keyboard focus or, on a phone, the scroll position. Keeps "My plan" in `localStorage` under `scd-plan` |
+| `scripts/card.ts` | The share card. Loaded when the visitor comes within 900px of it and stops scrolling |
+| `scripts/schedule-image.ts`, `scripts/calendar.ts` | The schedule as an image and as a calendar file. Loaded when their button is pressed |
+| `scripts/quiet.ts` | Tells when the page stands still, for work that would disturb scrolling |
 | `scripts/header.ts` | Marks the current section in the menu |
 | `scripts/travel.ts` | Jumps inside the page |
 | `scripts/insights.ts` | Vercel Web Analytics and Speed Insights, without cookies. Only in builds on Vercel |
 | In `Venue.astro` | Changes the route, enlarges the map on a phone, copies the address |
-| In `Countdown.astro` | The number of days. On the page only when `date` is set |
+| `scripts/countdown.ts` | The line of days, the clock and the number of days beside the date in the hero. Each digit is drawn once in three sizes, a frame only places these pictures |
 
 Without JavaScript the page is still complete: all text, the map with its route, the menu and the questions. Drawings that need a script carry the class `js` and are hidden.
 
 ## Dots
 
-`raster()` in `lib/raster.ts` runs a `Paint` function on a tiny canvas, one pixel per dot, and returns the coverage of each pixel from 0 to 1. `word()` is a `Paint` for text, and `lib/icons.ts` has the seven programme pictures.
+`raster()` in `lib/raster.ts` runs a `Paint` function on a tiny canvas, one pixel per dot, and returns the coverage of each pixel from 0 to 1. `word()` is a `Paint` for text, and `lib/icons.ts` has the pictures of the schedule.
 
 `dotField()` in `scripts/dots.ts` turns coverage into dot size. It returns a function; call it with another `Paint` and the dots morph into the new picture. They move away from the pointer, and a click sends a wave. It asks for animation frames only while something moves and at least 15% of the field is visible, so an idle field costs nothing.
 
@@ -179,7 +184,7 @@ After each build, `scripts/csp.mjs` writes a content security policy into every 
 | Missing feature | Result |
 |---|---|
 | JavaScript | The page is complete, without the drawings |
-| CSS scroll timelines | The globe stays in place, the About text is fully dark, the programme line is at its full length |
+| CSS scroll timelines | The globe stays in place, the About text is fully dark, the schedule line is at its full length |
 | WebGL, or its context is lost | The whole globe is drawn in 2D |
 | `requestIdleCallback` | A short timer |
 | `::details-content`, `interpolate-size` | FAQ answers open without a height animation |
@@ -202,17 +207,27 @@ Everything that can live in a folder does: documents for contributors are in `.g
 
 `.astro/`, `dist/` and `node_modules/` appear after a build or an install. Git ignores them.
 
-## Bringing back the timetable
+## Schedule and share card
 
-Version 2 had a timetable of three halls, personal plans with a check for clashes, a schedule image and a share card. They were taken out because the programme is not confirmed and registration is not open. The code is in the tag `v2.0.0`:
+`schedule.ts` is checked at build time: `check()` stops the build with a plain sentence when a time, hall or picture is wrong. `Schedule.astro` renders the same list as a timetable from 821px and as a list below that, so it is complete without JavaScript. Two sessions at the same time cannot both be in a plan; pressing the second one swaps them.
 
-```bash
-git show v2.0.0:lib/event.ts
-git show v2.0.0:components/schedule/Schedule.tsx
-git show v2.0.0:lib/cards.js
-```
+Everything a visitor can save is drawn on a canvas 1080px wide, on their device. Nothing is uploaded.
 
-It is written for React, so the components need rewriting. The data and drawing code in `lib/` can move over with small changes. The QR code in `lib/cards.js` is fixed data for an old address and has to be made again.
+| File | What it has |
+|---|---|
+| `lib/cards.ts` | The eight card designs, one function each in `draw`. Colours are in `THEMES` |
+| `lib/poster.ts` | The schedule image |
+| `lib/art.ts` | Shared parts: fonts, logos, the recoloured skyline, text that fits a width |
+| `lib/qr.ts` | The QR code on the ticket, made from `EVENT.url` |
+| `scripts/give.ts` | Download, or the share sheet on a phone |
+
+Keep these rules when you change a card:
+
+- Only "Baku" has the skyline and only "Globe" has the globe.
+- No times on a card. A shared picture cannot be corrected later.
+- The security policy blocks `blob:` images, so previews are canvases and not `<img>`.
+- The large card is drawn on every letter typed, the small ones after a short rest, one per frame. Keep anything slow, such as a date formatter or the QR code, outside the drawing function or cached.
+- Look at the exported files in both sizes, with a long name, with `ə ş ğ ı İ` and with an empty plan.
 
 ## History
 

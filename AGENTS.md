@@ -6,7 +6,7 @@ Read before you change something:
 
 - Look, colour, motion or wording: [docs/DESIGN.md](docs/DESIGN.md)
 - Components, canvas code, generated files, performance: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- Date, registration, programme, speakers, sponsors: [docs/CONTENT.md](docs/CONTENT.md)
+- Date, registration, schedule, speakers, sponsors: [docs/CONTENT.md](docs/CONTENT.md)
 - Branches, commits, pull requests: [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 - Current state, decisions already made, what is open: [docs/STATUS.md](docs/STATUS.md)
 - Putting a version online, rollback, releases: [docs/DEPLOY.md](docs/DEPLOY.md)
@@ -48,7 +48,7 @@ There is no linter and no unit tests.
 ## Rules
 
 1. Invent nothing. No speaker, sponsor, number, date or quote that the organisers have not confirmed. `src/data/speakers.ts` holds confirmed people only.
-2. Facts go in `event.ts`, wording in `text.ts` and `venue.ts`, the games in `games.ts`, people in `speakers.ts`, companies in `sponsors.ts`. Do not write copy inside components.
+2. Facts go in `event.ts`, wording in `text.ts` and `venue.ts`, the games in `games.ts`, sessions and times in `schedule.ts`, the share card in `share.ts`, people in `speakers.ts`, companies in `sponsors.ts`. Do not write copy inside components.
 3. Use the tokens in `src/styles/global.css`. Styles of a component stay in its own `<style>`. No Tailwind, UI kit or animation library.
 4. Do not add a runtime dependency or a UI framework. Besides Astro there are two: `@vercel/analytics` and `@vercel/speed-insights`.
 5. Orange text on a white or grey background is not allowed at body size. See the contrast table in DESIGN.md.

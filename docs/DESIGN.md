@@ -6,7 +6,7 @@ How the site looks and why. For how it is built, see [ARCHITECTURE.md](ARCHITECT
 
 The page has two graphic languages and no others.
 
-1. **Dots.** The land on the hero globe is made of dots. The same dots draw the programme pictures, the countdown, the initials of a speaker without a photo, the walking route and the parks on the map, the 404 page, the fire on the Flame Towers and the site icon. If a section needs a picture, try dots first.
+1. **Dots.** The land on the hero globe is made of dots. The same dots draw the schedule pictures, the initials of a speaker without a photo, the walking route and the parks on the map, the 404 page, the fire on the Flame Towers and the site icon. If a section needs a picture, try dots first.
 2. **The Baku skyline**, a thin line drawing of Ismailiyya Palace, the Maiden Tower, the Flame Towers and the Heydar Aliyev Center. It appears in the hero and on the link cover.
 
 The hero joins them: the globe rises behind the city like a moon, with lines from Baku to AWS regions.
@@ -18,7 +18,7 @@ Tokens are in `:root` in `src/styles/global.css`.
 | Token | Value | Use |
 |---|---|---|
 | `--ink` | `#131416` | Text, dark sections, main buttons, strong rules |
-| `--or-light` | `#fb8a1c` | The orange section, the main button on dark, the programme line and its chosen stop, the route on the map, text selection, focus ring on dark |
+| `--or-light` | `#fb8a1c` | The orange section, the main button on dark, the schedule line and its chosen stop, a session in the plan, the route on the map, text selection, focus ring on dark |
 | `--or` | `#f04e00` | Small accents. No stylesheet uses the token now. The same value is written directly where a canvas or SVG needs it: dots near the pointer on light, the fire, the venue on the map, the site icon |
 | `--grey` | `#e8e8e4` | Venue section, behind photos |
 | `--line` | `#13141633` | Thin rules on light backgrounds |
@@ -68,15 +68,16 @@ One family, Geologica, self-hosted as a variable font in `public/fonts/`.
 |---|---|---|
 | Hero | Ink | What, when, where, that it is free, and how to join |
 | About | White | What the day is and who can come |
-| Programme | Ink | What happens, in two groups: Learn and Meet |
-| Come | Light orange | One line and the main button, for people who have seen enough. The countdown joins it when the date is known |
+| Schedule | Ink | What happens, when and in which hall |
+| Come | Light orange | The countdown and the main button, for people who have seen enough |
 | Speakers | White | Who talks, and how to become one |
 | Sponsors | White | Who supports it, and what a sponsor gets |
 | Venue | Grey | How to walk there from the metro |
 | FAQ | White | What is still unclear |
+| Share card | Grey | For people who are coming: tell others |
 | Closing, footer | Ink | One last way to join, beside the large Flame Towers |
 
-Dark opens, centres and closes the page. Orange appears once, right after the programme, and the programme's orange line runs into it. Do not put two dark sections side by side, and do not add a second orange one. Speakers and Sponsors are both white and are separated by space.
+Dark opens, centres and closes the page. Orange appears once, right after the schedule, and the schedule's orange line runs into it. Do not put two dark sections side by side, and do not add a second orange one. Speakers and Sponsors are both white and are separated by space.
 
 Before you add a section, ask which existing one could hold the content. Version 3 halved the page by merging sections that said the same thing twice.
 
@@ -84,12 +85,19 @@ Before you add a section, ask which existing one could hold the content. Version
 
 The same button is in the header, the hero, the orange section and the closing. Its words are decided in one place and say what happens now: "Get the date on Luhive" while the day is open, "Follow on Luhive" when the day is known, "Register" when registration opens. Do not give one of them other words.
 
-## Programme
+## Schedule
 
-- It is called preliminary and shows no times. What is not confirmed is not on the page.
-- Every name and description is visible without a click. The dot picture is an extra and carries no information of its own.
-- The parts are stops on one orange line. The chosen stop is orange and its picture is on the dot screen.
-- A mouse chooses by pointing, a keyboard with the arrow keys. On a phone the picture stays under the header and follows the scroll.
+- While the times are a draft, the page says so once, under the heading.
+- Time, name and description are visible without a click. "You will learn" shows for the session you look at, not for all at once.
+- The times are stops on one orange line. An orange session is in the visitor's plan, and orange means nothing else there.
+- A mouse chooses by pointing, a keyboard with Tab. On a phone the picture stays under the header and follows the scroll.
+
+## Share card
+
+- The visitor's name is the hero of every card. The event comes second, the logos last.
+- Each design has one idea and its own picture: globe, dotted name, skyline, line-up, photo, ticket, countdown, invitation. A new design needs a new idea, not a new colour.
+- The cards use the colours, the typeface and the dots of the page.
+- The globe and the invitation move for 5 seconds after they appear or are touched, then rest.
 
 ## Motion on load and scroll
 
@@ -98,21 +106,31 @@ The same button is in the header, the hero, the orange section and the closing. 
 | Hero, on load | Once, the globe and the city rise into place in 850ms. The `h1` is there from the first frame and is never hidden | CSS animation, no JavaScript |
 | Hero | The globe sets behind the city | CSS, `animation-timeline: scroll()` |
 | About | Words darken one after another as you read | CSS, a named `view-timeline`; each word has an index `--i` |
-| Programme | The orange line grows along the list. On a phone the picture changes with the part under it | CSS, a named `view-timeline`; an `IntersectionObserver` for the picture |
+| Schedule | The orange line grows along the times. On a phone the picture changes with the session under it | CSS, a named `view-timeline`; an `IntersectionObserver` for the picture |
 | Venue | The first time the map is seen, the route draws itself in 2.4 seconds, a walker goes along, and the university lights up | CSS animation, started by an `IntersectionObserver`. Choosing the other station plays its route |
 | Closing | The Flame Towers catch fire from the bottom up. Once they are fully in view, the flag plays one time, under 5 seconds, and the fire stands still again | A scroll listener, `scripts/flames.ts` |
 
-The CSS scroll ones sit inside `@supports (animation-timeline: ...)` and `@media (prefers-reduced-motion: no-preference)`. Without either, the finished state shows. With reduced motion the load entrance is off, the programme line and the route are complete at once, and the closing towers show a still fire.
+The CSS scroll ones sit inside `@supports (animation-timeline: ...)` and `@media (prefers-reduced-motion: no-preference)`. Without either, the finished state shows. With reduced motion the load entrance is off, the schedule line and the route are complete at once, and the closing towers show a still fire.
 
 ## Motion rules
 
-- Motion needs a cause: scroll, pointer, click, a key or a changed value. There are two exceptions: the hero entrance on load, and the hero globe, which keeps turning and has a pause button. Do not add a third.
-- An idle page is still, apart from the globe. What a cause starts must come to rest: the route in under 3 seconds, the closing show in under 5, the towers in the hero in 11.
+- Motion needs a cause: scroll, pointer, click, a key or a changed value. There are three exceptions: the hero entrance on load, the hero globe, which keeps turning and has a pause button, and the countdown, which beats once a second while it is on the screen. Do not add a fourth.
+- An idle page is still, apart from the globe and the countdown. What a cause starts must come to rest: the route in under 3 seconds, the closing show in under 5, the towers in the hero in 11.
 - Interface transitions last 0.15 to 0.35s with `--ease`. The map takes 0.7s to move to another route.
 - Hover styles go behind `@media(hover:hover)`, so that a tap does not leave them stuck on a phone.
 - Jumps: up to one and a half screens the page scrolls smoothly. Further away the screen goes dark for a moment and opens at the new place. Do not use `scroll-behavior: smooth` for the whole page; it drags the visitor through every section and stutters.
 - With reduced motion, the globe starts paused, dots change without easing and ignore the pointer, jumps are instant, and `global.css` turns off CSS animations and transitions.
 - One scroll moment per section at most. Speakers, Sponsors and FAQ have none, and that is intended.
+
+## Countdown
+
+- The days stand in a line, set in our own typeface: today in front in solid ink, the others behind it in outline, the event at the far end. Nothing else on the page looks into the distance like this.
+- The distance is real. Every midnight in Baku the front number leaves and the word at the end is larger. On the last day it stands right behind the 1.
+- Every second a push runs from the event to today. It arrives when the clock changes.
+- The first look starts at the event and runs back to today. "Run to April", or a click on the line, goes there and back in 3.6 seconds.
+- The clock counts to the next midnight, because the days are calendar days. Do not put hours to the event next to them: the two would not agree.
+- While the day is open it says that it counts to the first of the month.
+- With reduced motion the line and the clock stand still, and the clock has no seconds.
 
 ## Games
 
@@ -134,7 +152,7 @@ There are two: "Keep Baku online" in the hero and the flying cloud on the 404 pa
 ## Words
 
 - Plain sentences, the way a student would say them. Short, direct, "you" and "we".
-- Say what is not known yet: "exact date coming soon".
+- Say what is not known yet: "exact day soon".
 - Nothing invented: no made-up numbers, quotes, sponsors or topics. Only confirmed speakers.
 - Buttons say what happens: "Copy address", "Get the date on Luhive".
 - No slogans, no exclamation marks to create excitement.

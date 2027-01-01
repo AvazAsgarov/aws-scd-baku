@@ -4,7 +4,7 @@ import Globe from './Globe.astro';
 import Join from './Join.astro';
 import Logos from './Logos.astro';
 import { T, dateText } from '@/data/text';
-import { EVENT } from '@/data/event';
+import { EVENT, TARGET, daysLeft } from '@/data/event';
 
 const t = T.hero;
 const [first, ...rest] = EVENT.name.split(/(?= Community)/);
@@ -13,7 +13,7 @@ const [first, ...rest] = EVENT.name.split(/(?= Community)/);
   <div class="copy">
     <h1><span>{first}{' '}</span><span>{rest.join('').trim()}</span></h1>
     <dl>
-      <div><dt>{dateText()}</dt>{!EVENT.date && <dd>{t.tba}</dd>}</div>
+      <div><dt>{dateText()}</dt><dd><a class="js" href="#countdown" data-days>{T.count.hero[1].replace('#', String(daysLeft(TARGET)))}</a>{!EVENT.date && <span>{t.tba}</span>}</dd></div>
       <div><dt>{T.host}</dt><dd>Baku</dd></div>
       <div><dt>{t.free}</dt><dd>{t.who}</dd></div>
     </dl>
@@ -39,6 +39,10 @@ h1 span{display:block;white-space:nowrap}
 dl{display:flex;gap:clamp(24px,3vw,52px);margin:clamp(18px,3.2vh,34px) 0 clamp(20px,3.4vh,36px);line-height:1.3}
 dt{font-weight:600;font-size:clamp(17px,1.5vw,23px);letter-spacing:-.015em}
 dd{color:#c9cace}
+/* the script writes the days of today over those of the build, before that they only keep the place */
+[data-days]{text-underline-offset:4px;font-variant-numeric:tabular-nums;visibility:hidden}
+[data-days]:global(.on){visibility:visible}
+[data-days]:not([hidden])+span::before{content:", "}
 
 .city{position:absolute;z-index:2;right:0;bottom:0;width:min(100%,150svh,1700px);aspect-ratio:901/290;pointer-events:none;animation:settle .7s var(--ease)}
 .city img{position:absolute;inset:0;width:100%;height:100%}
