@@ -1,29 +1,29 @@
-name: Xəta
-description: Saytda nəsə işləmir və ya səhv görünür
-title: "Xəta: "
+name: Bug
+description: Something on the site does not work or looks wrong
+title: "Bug: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Bu səhifə hamıya açıqdır. Təhlükəsizlik problemini burada yazmayın, onu [gizli formadan](https://github.com/AvazAsgarov/aws-scd-baku/security/advisories/new) göndərin.
+      value: This page is public. Please report security problems through the [private form](https://github.com/AvazAsgarov/aws-scd-baku/security/advisories/new) instead.
   - type: textarea
     id: what
     attributes:
-      label: Nə baş verir?
-      description: Nə etdiniz, nə gözləyirdiniz və nə oldu? Ekran şəklini də bura sürüşdürə bilərsiniz.
+      label: What happens?
+      description: What did you do, what did you expect, and what happened instead? You can drop a screenshot here.
     validations:
       required: true
   - type: input
     id: where
     attributes:
-      label: Saytın hansı hissəsində?
-      placeholder: Proqram, spikerlər, xəritə
+      label: Which part of the site?
+      placeholder: Schedule, speakers, map
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Cihaz və brauzer
+      label: Device and browser
       placeholder: iPhone 13, Safari
     validations:
       required: true

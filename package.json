@@ -2,6 +2,33 @@
   "name": "aws-scd-baku",
   "version": "2.0.0",
   "private": true,
+  "description": "Website of AWS Student Community Day at Odlar Yurdu University, Baku, April 2027",
+  "keywords": [
+    "aws",
+    "community-day",
+    "event-website",
+    "nextjs",
+    "react",
+    "typescript",
+    "webgl",
+    "canvas",
+    "baku"
+  ],
+  "homepage": "https://aws-scd-baku.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AvazAsgarov/aws-scd-baku.git"
+  },
+  "contributors": [
+    {
+      "name": "Şıxı İbrahimov",
+      "url": "https://github.com/1brah1m0f"
+    },
+    {
+      "name": "Avaz Asgarov",
+      "url": "https://github.com/AvazAsgarov"
+    }
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

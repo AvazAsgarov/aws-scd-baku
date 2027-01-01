@@ -11,23 +11,23 @@ lib/speakers.ts   confirmed speakers, linked to a session by id
 lib/sponsors.ts   sponsors and their logo files
       |
       v
-app/page.tsx      server component, sets the section order
+app/page.tsx      sets the section order
       |
       v
-components/       server components, with client islands where needed
+components/       one folder per part of the page
 ```
 
 There is no database, API, CMS or environment variable. A content change is a code change and a new deploy.
 
 `EVENT.date` is empty until the day is known. `daysLeft()` counts calendar days in Baku time to that day, or to the 1st of `EVENT.month` while it is empty. Setting it changes the counter's target and wording (`daysText()`), the hero date, the plan's "Add to calendar" button (`lib/ics.ts`), the "on now" mark and the schema.org data (`lib/meta.ts`). `T.month`, several texts and the cover script contain "April" as plain text and must be checked by hand.
 
-`app/layout.tsx` adds the header, footer, metadata and font preload. `next.config.ts` turns on `cacheComponents` and `partialPrefetching`, sets cache headers for fonts, logos and photos, and redirects addresses from earlier versions.
+## Framework
 
-Browsers keep fonts for a year (`immutable`), logos and speaker photos for a day, and may show an old one for a week more while they fetch the new one. When you replace such a file, give the new one another name. Font names are in `app/globals.css` and `app/layout.tsx`.
+The site uses Next.js 16 with the App Router and React 19. Everything that depends on that choice is in this section.
 
-## Client components
+`app/layout.tsx` adds the header, footer, metadata and font preload. `next.config.ts` turns on `cacheComponents` and `partialPrefetching`, sets cache headers and redirects addresses from earlier versions.
 
-Everything else renders on the server. Client components are also rendered to HTML on the server, except the two loaded with `ssr: false`.
+Components render on the server unless they are in this table. Client components are also rendered to HTML on the server, except the two loaded with `ssr: false`.
 
 | Component | Why it is a client component |
 |---|---|
@@ -43,6 +43,26 @@ Everything else renders on the server. Client components are also rendered to HT
 | `share/ShareCard` | Form and canvas. Loaded on demand, `ssr: false` |
 | `share/ScheduleImage` | Dialog and canvas. Loaded on first opening, `ssr: false` |
 
+## Caching
+
+Browsers keep fonts for a year (`immutable`), logos and speaker photos for a day, and may show an old one for a week more while they fetch the new one. When you replace such a file, give the new one another name. Font names are in `app/globals.css` and `app/layout.tsx`.
+
+## Files in the root
+
+Everything that can live in a folder does: documents for contributors are in `.github/`, the Claude Code entry file is `.claude/CLAUDE.md`, and the rest is in `docs/`. These files stay because a tool or a reader looks for them here.
+
+| File | Why it is in the root |
+|---|---|
+| `package.json` | npm reads scripts and dependencies from the folder it runs in, and Vercel and CI detect the project by it |
+| `package-lock.json` | npm writes it next to `package.json`, and `npm ci` needs it there |
+| `tsconfig.json` | `tsc`, editors and the framework look for it in the project folder. It also sets what `@/` in imports means |
+| `next.config.ts` | Next.js reads its settings from the project folder only |
+| `.gitignore`, `.gitattributes` | Their rules apply to the folder they are in and below, and these cover the whole project. The second keeps line endings as LF, also on Windows |
+| `README.md` | GitHub also finds it in `.github/` or `docs/`, but anyone who opens the code expects it here |
+| `AGENTS.md` | AI coding tools look for it here. `.claude/CLAUDE.md` imports it, so there is one set of rules |
+
+`next-env.d.ts`, `tsconfig.tsbuildinfo`, `.next/` and `node_modules/` appear after a build or an install. Git ignores them.
+
 ## Dots
 
 `raster()` in `lib/raster.ts` runs a `Paint` function on a tiny canvas, one pixel per dot, and returns the coverage of each pixel from 0 to 1. `word()` is a `Paint` for text; `components/dots/icons.ts` has the topic pictures.
@@ -57,7 +77,7 @@ Change `id` whenever `paint` draws something else. A new `paint` with the same `
 
 The hero globe has a CSS ball and two canvases:
 
-- **Land**: about 16,000 points spread over the sphere, of which those on land are kept in `lib/land.js` as bits. WebGL draws them in one call; rotation and the push from the pointer run in the vertex shader.
+- **Land**: 16,000 points are spread over the sphere and `lib/land.js` stores one bit for each: land or not. The 4,224 points on land are drawn. WebGL does it in one call; rotation and the push from the pointer run in the vertex shader.
 - **Lines, cities, Baku**: 2D canvas, drawn by `drawGlobe()` in `lib/globe.js` with `linesOnly`.
 
 If WebGL is missing or the shader does not link, `landLayer()` returns `null` and `drawGlobe()` draws the ball and land in 2D as well. The same happens when the browser takes the WebGL context away later (`webglcontextlost`).
