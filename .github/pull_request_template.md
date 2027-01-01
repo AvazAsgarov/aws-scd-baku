@@ -1,17 +1,17 @@
-## Nə dəyişdi
+## What changed
 
-<!-- Bir-iki cümlə. Varsa, issue nömrəsi: Closes #12 -->
+<!-- A sentence or two. Link the issue if there is one: Closes #12 -->
 
-## Şəkillər
+## Screenshots
 
-<!-- Görünüş dəyişibsə, əvvəl və sonra. Dəyişməyibsə, bu hissəni silin -->
+<!-- Before and after, if the page looks different. Otherwise delete this section -->
 
-## Yoxlama
+## Checks
 
-- [ ] `npm run typecheck` və `npm run build` xətasız keçir
-- [ ] Saytda geniş ekranda və telefon enində baxmışam
-- [ ] Yeni ad, loqo, şəkil və tarixlər təsdiqlənib
-- [ ] Ziyarətçinin görəcəyi dəyişikliyi `CHANGELOG.md` faylına yazmışam
-- [ ] Sənədlərdə yazılan nəsə dəyişibsə, sənədi də yeniləmişəm
+<!-- Delete the lines that do not apply -->
 
-<!-- Aid olmayan sətri silin -->
+- [ ] `npm run typecheck` and `npm run build` pass
+- [ ] I looked at the page on a wide screen and at phone width
+- [ ] New names, logos, photos and dates are confirmed
+- [ ] The title says what changed in words a visitor would understand
+- [ ] I updated the documents that describe what I changed

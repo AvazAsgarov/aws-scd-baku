@@ -1,32 +1,32 @@
-name: Yeni sponsor və ya spiker
-description: Sayta təsdiqlənmiş sponsor və ya spiker əlavə etmək üçün
-title: "Yeni sponsor və ya spiker: "
+name: New sponsor or speaker
+description: Add a confirmed sponsor or speaker to the site
+title: "New sponsor or speaker: "
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
-      value: Bu səhifə hamıya açıqdır. Telefon nömrəsi və şəxsi e-poçt yazmayın.
+      value: This page is public. Please do not write phone numbers or private email addresses here.
   - type: dropdown
     id: kind
     attributes:
-      label: Kimi əlavə edirik?
+      label: Who are we adding?
       options:
         - Sponsor
-        - Spiker
+        - Speaker
     validations:
       required: true
   - type: input
     id: name
     attributes:
-      label: Ad
-      description: Şirkətin adı və ya spikerin adı və soyadı, saytda necə yazılmalıdırsa
+      label: Name
+      description: The company name, or the speaker's first and last name, exactly as it should appear on the site
     validations:
       required: true
   - type: input
     id: about
     attributes:
-      label: Qısa təsvir, ingiliscə
-      description: Sponsor üçün nə iş gördüyü, spiker üçün vəzifəsi
+      label: Short description
+      description: What the company does, or the speaker's job title
       placeholder: A platform for communities and events
     validations:
       required: true
@@ -34,24 +34,24 @@ body:
     id: link
     attributes:
       label: Link
-      description: Sponsorun saytı, spikerin LinkedIn profili və ya öz saytı
+      description: The sponsor's website, or the speaker's LinkedIn profile or own site
       placeholder: https://
   - type: textarea
     id: file
     attributes:
-      label: Loqo və ya şəkil
-      description: Faylı bura sürüşdürün. Loqonun fonu şəffaf olsun, SVG daha yaxşıdır (qəbul olunmasa, ZIP edin). Spikerin şəkli portret, eni ən azı 600 piksel olsun.
+      label: Logo or photo
+      description: Drop the file here. A logo needs a transparent background, ideally as SVG (put it in a ZIP if GitHub refuses it). A speaker photo should be a portrait at least 600 pixels wide.
     validations:
       required: true
   - type: textarea
     id: talk
     attributes:
-      label: Çıxışın mövzusu və sessiyası
-      description: Yalnız spiker üçün. Hələ bilinmirsə, boş qoyun.
+      label: Talk topic and session
+      description: Speakers only. Leave it empty if it is not known yet.
   - type: checkboxes
     id: confirmed
     attributes:
-      label: Təsdiq
+      label: Confirmation
       options:
-        - label: İştirak təsdiqlənib, ad və şəkli saytda göstərməyə icazə var
+        - label: They have confirmed, and we may show the name and the image on the site
           required: true
