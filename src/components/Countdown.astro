@@ -1,46 +1,57 @@
 ---
-// Days until the event, in dots. It is on the page only when EVENT.date is set.
-// The number is known only in the browser, so the block stays hidden until the script fills it in.
-import { T } from '@/data/text';
+// The days until the event stand in a line: today in front, the event at the far end. At midnight in Baku the first
+// one leaves and the end comes closer. Every second a push runs down the line and reaches today.
+// The numbers are known only in the browser: without JavaScript there is one plain sentence.
+import { EVENT, TARGET } from '@/data/event';
+import { T, dateText } from '@/data/text';
 
-type Props = { date: string };
-const t = T.come;
+const t = T.count, day = dateText();
+const words = { hero: t.hero, one: t.day[0], many: t.day[1], end: t.end, now: t.now, nowNote: t.nowNote, over: t.over, overNote: t.overNote.replace('#', day) };
 ---
-<div data-date={Astro.props.date} data-one={t.day[0]} data-many={t.day[1]} data-today={t.today} hidden>
-  <canvas aria-hidden="true"></canvas>
-  <p><span class="sr"></span><span></span></p>
+<div class="count" data-target={TARGET} data-month={EVENT.date ? undefined : ''} data-words={JSON.stringify(words)}>
+  <canvas class="js" aria-hidden="true"></canvas>
+  <div class="say">
+    <h2><span class="js"><span class="sr" data-c="n"></span><span data-c="words">{t.day[1]}</span></span><noscript>{t.plain.replace('#', day)}</noscript></h2>
+    <p data-c="note">{t.note.replace('#', day)}</p>
+  </div>
+  <div class="next js" data-c="next">
+    <p aria-hidden="true">{t.clock}</p>
+    <b aria-hidden="true" data-c="clock">00:00:00</b>
+    <button type="button" data-c="run">{t.run}</button>
+  </div>
+  <div class="join"><slot /></div>
 </div>
 
-<script>
-import { daysLeft } from '@/data/event';
-import { word } from '@/lib/raster';
-import { dotField } from '@/scripts/dots';
-
-const box = document.querySelector<HTMLElement>('[data-date]')!;
-const cv = box.querySelector('canvas')!, [number, words] = box.querySelectorAll('span');
-const { date, one, many, today } = box.dataset;
-let show: ReturnType<typeof dotField> | undefined, was = NaN;
-const tick = () => {
-  const n = daysLeft(date!);
-  if (n === was) return;
-  was = n;
-  box.hidden = n < 0;
-  if (n < 0) return;
-  cv.hidden = n === 0;
-  number.textContent = n ? `${n} ` : '';
-  words.textContent = n ? (n === 1 ? one! : many!) : today!;
-  if (!n) return;
-  const picture = word(String(n), 0.86);
-  if (show) show(picture);
-  else show = dotField(cv, { gap: (w) => (w < 640 ? w / 46 : Math.max(9, w / 128)), ink: '#131416', dim: '#c96a0c', hot: '#ffffff' }, picture);
-};
-tick();
-setInterval(tick, 60000);
-</script>
+<script>import '@/scripts/countdown';</script>
 
 <style>
-div{width:100%}
-canvas{display:block;width:100%;height:clamp(200px,24vw,380px);cursor:crosshair;touch-action:pan-y}
-canvas[hidden]{display:none}
-p{margin-top:12px;font-size:clamp(20px,2vw,30px);font-weight:600;letter-spacing:-.02em}
+.count{display:grid;grid-template-columns:minmax(0,1.5fr) auto minmax(0,1fr);gap:0 clamp(28px,5vw,80px);padding:0 var(--pad) clamp(40px,4vw,64px)}
+/* from edge to edge: the line starts at the margin and goes out to the other one */
+canvas{display:block;cursor:pointer;grid-column:1/-1;width:calc(100% + 2*var(--pad));height:clamp(260px,37vw,min(620px,64svh));margin:0 calc(var(--pad)*-1) clamp(20px,2vw,32px)}
+[hidden]{display:none!important}
+.say p{max-width:27em;margin-top:clamp(10px,1vw,16px);text-wrap:balance}
+.next p{max-width:16em;line-height:1.35;text-wrap:balance}
+b{display:block;margin-top:6px;font-size:clamp(34px,3.4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+/* keeps its column when the clock is gone */
+.join{grid-column:3}
+button{min-height:44px;margin-top:4px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media(hover:hover){button:hover{text-decoration-color:#fff}}
+/* nothing left to count: the day itself stands here */
+.count:global(.still) canvas:not([hidden]){height:min(30vw,52svh);cursor:auto}
+.count:global(.still){padding-top:clamp(36px,4vw,56px)}
+.count:global(.still):has(canvas[hidden]){padding-top:clamp(48px,5vw,84px)}
+@media(scripting:none){.count{padding-top:clamp(48px,5vw,84px)}}
+@media(prefers-reduced-motion:reduce){button{display:none}}
+@media(max-width:1100px){
+.count{grid-template-columns:1fr 1fr;row-gap:28px}
+canvas{height:clamp(260px,52vw,520px);margin-bottom:0}
+.say{grid-column:1/-1}
+.join{grid-column:2}
+}
+@media(max-width:600px){
+.count{display:block}
+canvas{height:84vw;margin-bottom:18px}
+.join{margin-top:24px}
+.next{margin-top:28px}
+}
 </style>

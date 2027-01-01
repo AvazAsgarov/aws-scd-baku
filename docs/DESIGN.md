@@ -124,7 +124,7 @@ The CSS scroll ones sit inside `@supports (animation-timeline: ...)` and `@media
 
 ## Countdown
 
-- The days stand in a line, set in our own typeface: today in front in solid ink, the others behind it in outline, the event at the far end. Nothing else on the page looks into the distance like this.
+- The days stand in a line, set in our own typeface: today in front in solid ink, the others behind it in outline, the event at the far end. Nothing else on the page looks into the distance like this. The numbers shrink faster than the steps between them, so that none covers its neighbour, and the far outlines are thinner and browner.
 - The distance is real. Every midnight in Baku the front number leaves and the word at the end is larger. On the last day it stands right behind the 1.
 - Every second a push runs from the event to today. It arrives when the clock changes.
 - The first look starts at the event and runs back to today. "Run to April", or a click on the line, goes there and back in 3.6 seconds.

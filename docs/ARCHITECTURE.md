@@ -63,7 +63,7 @@ The height also fell because sections were merged and removed.
 | `scripts/travel.ts` | Jumps inside the page |
 | `scripts/insights.ts` | Vercel Web Analytics and Speed Insights, without cookies. Only in builds on Vercel |
 | In `Venue.astro` | Changes the route, enlarges the map on a phone, copies the address |
-| `scripts/countdown.ts` | The line of days, the clock and the number of days beside the date in the hero. Each digit is drawn once in three sizes, a frame only places these pictures |
+| `scripts/countdown.ts` | The line of days, the clock and the number of days beside the date in the hero. Each digit is drawn once in three sizes, one at a time while the browser is idle after the load; a frame only places these pictures |
 
 Without JavaScript the page is still complete: all text, the map with its route, the menu and the questions. Drawings that need a script carry the class `js` and are hidden.
 
