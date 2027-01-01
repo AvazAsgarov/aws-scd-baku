@@ -22,14 +22,15 @@ Look through the [issues](https://github.com/AvazAsgarov/aws-scd-baku/issues), o
    ```
 
 3. Make the change and look at it on a wide screen and at phone width.
-4. Run the two checks. GitHub runs the same ones on your pull request.
+4. Run the three checks. GitHub runs the same ones on your pull request.
 
    ```bash
    npm run typecheck
    npm run build
+   npm run check:site
    ```
 
-5. Commit, push and open a pull request to `main`.
+5. Commit, push and open a pull request to `main`. Vercel adds a link to a preview of the site with your change.
 
    ```bash
    git add -A
@@ -44,7 +45,7 @@ Start the branch name with `content/`, `design/`, `fix/`, `feature/` or `docs/`,
 - One topic per pull request, with before and after screenshots if the page looks different. Open a draft if it is not finished.
 - A title in plain English that says what changed: `Fix menu on small phones`. Release notes are written from these titles.
 - Only confirmed speakers, sponsors, numbers and dates, and only images we have permission to use.
-- Site text in `lib/text.ts`, not inside components. Site text, code comments and documents in English.
+- Site text in `src/data/`, not inside components. Site text, code comments and documents in English.
 - No new packages without agreement in an issue.
 - Updated documents, if you changed something they describe.
 
@@ -52,7 +53,7 @@ Start the branch name with `content/`, `design/`, `fix/`, `feature/` or `docs/`,
 
 ## Review and merge
 
-Someone other than the author reviews every change; [CODEOWNERS](CODEOWNERS) says who is asked. Reviewers open the site themselves and explain why something should change. When the checks are green and the review is approved, use **Squash and merge** and delete the branch.
+Someone other than the author reviews every change; [CODEOWNERS](CODEOWNERS) says who is asked. Reviewers open the preview themselves and explain why something should change. When the checks are green and the review is approved, use **Squash and merge** and delete the branch. The change is live a minute or two later.
 
 Each kind of decision has one role behind it. One person can hold several.
 
@@ -61,22 +62,22 @@ Each kind of decision has one role behind it. One person can hold several.
 | Content | Date, speakers, sponsors, programme and wording, confirmed with the organisers |
 | Design | Look, motion and the rules in DESIGN.md |
 | Code | Structure, packages and speed |
-| Release | When a version goes live, its number, Vercel and rollback. The steps are in [DEPLOY.md](../docs/DEPLOY.md) |
+| Release | Version numbers, release notes, Vercel and rollback. The steps are in [DEPLOY.md](../docs/DEPLOY.md) |
 
 If people disagree, write it down in the issue and the matching role decides. To reopen an earlier decision, start with an issue.
 
 ## When there is a conflict
 
-It is usually in `lib/text.ts` or `lib/event.ts`, because everybody edits those. On a fork, press **Sync fork** on GitHub first and use your fork's `main`.
+It is usually in `src/data/text.ts` or `src/data/event.ts`, because everybody edits those. On a fork, press **Sync fork** on GitHub first and use your fork's `main`.
 
 ```bash
 git fetch origin
 git merge origin/main
 ```
 
-Keep what is needed from both sides and remove the `<<<<<<<` and `>>>>>>>` markers. If you don't understand someone else's lines, ask before deleting them. Then run both checks, commit and push.
+Keep what is needed from both sides and remove the `<<<<<<<` and `>>>>>>>` markers. If you don't understand someone else's lines, ask before deleting them. Then run the checks, commit and push.
 
 Two kinds of files should never be merged by hand:
 
 - **`package-lock.json`**: fix `package.json`, then run `git checkout origin/main -- package-lock.json` and `npm install`.
-- **Generated pictures** (`public/baki.svg`, `public/cover.jpg`, `public/map.svg`): fix the script, then run `npm run assets` or `npm run map`.
+- **Generated files** (`public/baki.svg`, `public/cover.jpg`, `public/map.svg`, `src/assets/map.json`): fix the script, then run `npm run assets` or `npm run map`.

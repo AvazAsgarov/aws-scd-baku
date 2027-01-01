@@ -1,63 +1,69 @@
 # AWS Student Community Day, Baku
 
-The website of a one-day AWS event that students run at Odlar Yurdu University in April 2027. It is a single page where a visitor can read the programme, build a personal plan and make a card to invite friends.
+The website of a free one-day AWS event that students run at Odlar Yurdu University in April 2027. It is a single page that says what the day is, who can come and how to walk there from the metro.
 
-**[aws-scd-baku.vercel.app](https://aws-scd-baku.vercel.app)**
+**[aws-scd-oyu.vercel.app](https://aws-scd-oyu.vercel.app)**
 
-<a href="https://aws-scd-baku.vercel.app">
+<a href="https://aws-scd-oyu.vercel.app">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.webp">
-    <img src="docs/images/demo.webp" width="100%" alt="The site in use: the dot globe turns behind the Baku skyline, dots rearrange into a picture for each topic, and choosing a workshop in the timetable replaces the talk that runs at the same time">
+    <img src="docs/images/demo.webp" width="100%" alt="Screen recording: the dot globe turns behind the Baku skyline, a game darkens windows of the city until a cloud lights them all, the programme pictures change, and a walking route draws itself on the map">
   </picture>
 </a>
 
 <p align="center">
-  <img src="docs/images/schedule.webp" width="74%" alt="Timetable on a desktop screen: three halls side by side, three chosen sessions in orange and the plan at the bottom">
+  <img src="docs/images/programme.webp" width="74%" alt="The preliminary programme on a desktop screen: a cloud drawn in white dots beside a list of topics on an orange line">
   <img src="docs/images/phone.webp" width="22.1%" alt="The opening screen on a phone">
 </p>
 
 ## How it works
 
-**The globe** is 4,224 dots of land. Their positions are worked out ahead of time and stored as one bit per candidate point, so the data file is 2.7 KB. WebGL draws all of them in one call, and the vertex shader handles the rotation and the push away from the pointer. Without WebGL, or if the browser takes the context away, the same globe is drawn in 2D. → [`Globe.tsx`](components/hero/Globe.tsx), [`globe.js`](lib/globe.js)
+**The globe** is 4,224 dots of land. Their positions are worked out ahead of time and stored as one bit per candidate point, so the data file is 2.7 KB. WebGL draws all of them in one call, and the vertex shader handles the rotation and the push away from the pointer. Without WebGL, or if the browser takes the context away, the same globe is drawn in 2D. → [`globe.ts`](src/scripts/globe.ts), [`globe.js`](src/lib/globe.js)
 
-**The timetable** knows which sessions overlap. Choose one and it takes the place of whatever clashes with it in your plan, and tells you so. The plan stays in the visitor's browser. Session times and session texts live in separate files, and the type check fails if a session has no text. → [`event.ts`](lib/event.ts), [`Schedule.tsx`](components/schedule/Schedule.tsx)
-
-**The share cards** are painted on a canvas in the browser: six designs, three colours, two sizes. The name and photo are never uploaded, and there is no server that could receive them. → [`cards.js`](lib/cards.js), [`ShareCard.tsx`](components/share/ShareCard.tsx)
+**The map** shows a walking route, not a pin. A script reads the streets and footways around the university from OpenStreetMap, finds the way from the station exit to the door and measures it: 1,030 m from Ganjlik, about 13 minutes. The drawing is an SVG of about 6 KB gzipped, and no map service is loaded. → [`map.mjs`](scripts/map.mjs), [`Venue.astro`](src/components/Venue.astro)
 
 <p align="center">
-  <img src="docs/images/share.webp" width="74%" alt="The share card editor: a name field, colour and size choices, a large preview and six designs">
+  <img src="docs/images/map.webp" width="74%" alt="Map with a dotted walking route from Ganjlik metro station, exit 6, to Odlar Yurdu University">
 </p>
 
-**The map** is an SVG of about 11 KB gzipped. A script draws it from OpenStreetMap data, and the result is committed. It replaced a Google Maps embed of about 740 KB. → [`map.mjs`](scripts/map.mjs)
+**The game** explains auto scaling in 20 seconds. Every window in the skyline is a server, and they keep going dark. Press them to bring them back, or catch the passing cloud and the city repairs itself for three seconds. The result is the share of time the servers were up, and it can be shared as an image made in the browser. Its code is loaded when somebody presses start. Another one is waiting on the 404 page. → [`baku.ts`](src/scripts/games/baku.ts)
 
-**Motion stops when nobody needs it.** Canvases pause off screen, dot pictures ask for frames only while something changes, and with reduced motion switched on nothing moves by itself.
+**Long jumps don't scroll.** "Back to top" used to drag the visitor through every animation on the page, and it stuttered. Now the screen goes dark for an eighth of a second and opens at the other end. Short jumps still scroll. → [`travel.ts`](src/scripts/travel.ts)
 
-Lighthouse gave the page 94 to 97 for performance on mobile, measured on a local production build in December 2026.
+**Each page has a size limit.** A check runs on every pull request and fails if a page goes over 25 KB of compressed JavaScript, has a broken link or lacks its security policy. The policy is written after each build and lists the hash of every inline script, so nothing else can run. → [`check.mjs`](scripts/check.mjs), [`csp.mjs`](scripts/csp.mjs)
 
 There is one more thing: type the name of the host city while you are on the page.
+
+## Stack, and why it changed
+
+Astro 7 as static files, TypeScript 7 and plain CSS. Apart from Astro there are two runtime packages, for Vercel's visitor and speed numbers.
+
+Version 2 was built with Next.js and React. The page has very little state, so most of what it sent was the framework. Version 3 dropped it and merged sections that said the same thing twice:
+
+| | Version 2 | Version 3 |
+| --- | --- | --- |
+| JavaScript, compressed | 177 KB | about 14 KB |
+| First load on a phone | 261 KB | 96 KB |
+| Height of the page on a desktop screen | 10,790 px | 6,039 px |
+
+Measured on local builds on 2 January 2027.
 
 ## From data to page
 
 ```mermaid
 flowchart LR
-  facts["lib/event.ts<br>date, halls, sessions"] --> page
-  words["lib/text.ts<br>all wording"] --> page
-  people["lib/speakers.ts<br>lib/sponsors.ts"] --> page
-  osm["OpenStreetMap"] -- "npm run map" --> files["Committed files<br>map, skyline, cover, land dots"]
+  facts["src/data/<br>facts, wording, people"] --> page
+  osm["OpenStreetMap"] -- "npm run map" --> files["Committed files<br>map, routes, skyline,<br>link preview, land dots"]
   draw["Drawing code<br>and land outlines"] -- "npm run assets" --> files
-  files --> page["Static page"]
-  page -- "in the browser" --> local["Plan and share cards"]
+  files --> page["Static pages"]
+  page -- "security policy,<br>checks" --> live["Vercel"]
 ```
 
-There is no database, API, CMS or environment variable. To change the content, edit a file and deploy.
-
-## Stack
-
-Next.js 16, React 19, TypeScript and plain CSS. The only runtime dependencies are `next`, `react` and `react-dom`; there is no UI kit and no animation library.
+There is no database, API or CMS. To change the content, edit a file and open a pull request. A merge goes live by itself.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 22.23.4 or newer.
 
 ```bash
 git clone https://github.com/AvazAsgarov/aws-scd-baku.git
@@ -66,25 +72,25 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. `npm run typecheck` and `npm run build` are the two checks that run on every pull request.
+Then open http://localhost:4321. Every pull request runs `npm run typecheck`, `npm run build` and `npm run check:site`.
 
 ## Find your way around
 
 | To change | Go to |
 | --- | --- |
-| Date, links, session times and halls | [`lib/event.ts`](lib/event.ts) |
-| Any text on the page | [`lib/text.ts`](lib/text.ts) |
-| Speakers and their photos | [`lib/speakers.ts`](lib/speakers.ts), `public/spikerler/` |
-| Sponsors and their logos | [`lib/sponsors.ts`](lib/sponsors.ts), `public/logo/` |
-| Colours and shared styles | [`app/globals.css`](app/globals.css) |
-| A section of the page | [`components/`](components), in the order set by [`app/page.tsx`](app/page.tsx) |
+| Date, registration link, contact address | [`src/data/event.ts`](src/data/event.ts) |
+| Any text on the page | [`src/data/text.ts`](src/data/text.ts), [`venue.ts`](src/data/venue.ts) |
+| Speakers and their photos | [`src/data/speakers.ts`](src/data/speakers.ts), `public/spikerler/` |
+| Sponsors and their logos | [`src/data/sponsors.ts`](src/data/sponsors.ts), `public/logo/` |
+| Colours and shared styles | [`src/styles/global.css`](src/styles/global.css) |
+| A section of the page | [`src/components/`](src/components), in the order set by [`index.astro`](src/pages/index.astro) |
 | The map, skyline or link preview | [`scripts/`](scripts) |
 
 - [Content guide](docs/CONTENT.md): add a speaker, a sponsor or the date, no coding experience needed
 - [Architecture](docs/ARCHITECTURE.md): how the parts work and why they are built this way
 - [Design](docs/DESIGN.md): colour, type and motion rules
 - [Status](docs/STATUS.md): what is decided, what is still open
-- [Deploying](docs/DEPLOY.md): releases, rollback and the Vercel project
+- [Deploying](docs/DEPLOY.md): what happens after a merge, rollback and releases
 
 Corrections and ideas are welcome. Start with [how to contribute](.github/CONTRIBUTING.md).
 

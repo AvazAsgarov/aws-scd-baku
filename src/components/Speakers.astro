@@ -17,7 +17,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2
     {SPEAKERS.map((p) => (
       <li>
         <div class="photo">
-          {p.photo ? <img src={p.photo} alt="" width="600" height="750" loading="lazy"> : <canvas class="js" data-initials={initials(p.name)} aria-hidden="true" />}
+          {p.photo ? <picture>{p.photo.endsWith('.avif') && <source srcset={p.photo} type="image/avif">}<img src={p.photo.replace(/avif$/, 'webp')} alt="" width="600" height="750" loading="lazy"></picture> : <canvas class="js" data-initials={initials(p.name)} aria-hidden="true" />}
         </div>
         <div>
           <h3>{p.name}</h3>

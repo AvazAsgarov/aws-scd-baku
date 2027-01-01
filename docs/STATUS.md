@@ -4,26 +4,26 @@ As of 2 January 2027. Update this page when something here changes.
 
 ## Where things stand
 
-- **The live site** shows version 2, the redesign that was merged on 27 December 2026. Only its "Source code" link is out of date: it still opens the old repository. The fix is on `main` and goes live with the next deployment.
-- **The repository** moved with its full history from `1brah1m0f/aws-scd-baku` to `AvazAsgarov/aws-scd-baku`. All work continues here.
-- **The Vercel project** still belongs to `1brah1m0f` and is not connected to this repository, so merging does not deploy. It is moving to `AvazAsgarov`: see [the steps](DEPLOY.md#moving-the-vercel-project).
-- **Checks** are the type check and the build. There are no automated tests.
-- **Next version:** work on version 3 has started. It moves to TypeScript 7, which passes both checks.
+- **Version 3** is the current version: a shorter page, built with Astro instead of Next.js. The [Releases page](https://github.com/AvazAsgarov/aws-scd-baku/releases) says what changed for visitors.
+- **The site** is at https://aws-scd-oyu.vercel.app, in Avaz Asgarov's Vercel account. A merge to `main` goes live by itself. Web Analytics and Speed Insights are on.
+- **The programme is preliminary.** It has topics but no times, halls or speakers. The timetable, personal plans, schedule image and share card of version 2 were taken out until the programme and registration are confirmed. [They can come back.](ARCHITECTURE.md#bringing-back-the-timetable)
+- **Two small games** are on the site: "Keep Baku online" in the hero and a flying cloud on the 404 page. [How they work](ARCHITECTURE.md#games)
+- **Registration** is not open. The main button says "Get the date on Luhive" and opens our general Luhive page.
 
-Şıxı İbrahimov ([1brah1m0f](https://github.com/1brah1m0f)) and Avaz Asgarov ([AvazAsgarov](https://github.com/AvazAsgarov)) make the site. Şıxı laid the foundation, Avaz built on it.
+[Şıxı İbrahimov](https://github.com/1brah1m0f) and [Avaz Asgarov](https://github.com/AvazAsgarov) make the site. Şıxı laid the foundation, Avaz built on it.
 
 ## Still open
 
 | What | Where it goes | Waiting for |
 | --- | --- | --- |
 | Exact date | [`date`](CONTENT.md#date) | Organisers |
-| Speakers and topics. One speaker is listed, Avaz Asgarov, without a topic | [`lib/speakers.ts`](CONTENT.md#new-speaker) | Organisers |
-| Final programme. Times and topics may change | [`lib/event.ts` and `lib/text.ts`](CONTENT.md#schedule) | Organisers |
-| The event's own page on Luhive. The button opens the general OYU page for now | [`registerUrl`](CONTENT.md#registration-link) | Organisers |
-| A form or email address for sponsors. The button opens Instagram for now | [`sponsorUrl`](CONTENT.md#sponsor-link) | Organisers |
+| Registration on the event's own Luhive page | [`registerUrl`](CONTENT.md#registration) | Organisers |
+| Final programme, with times and halls | [`src/data/text.ts`](CONTENT.md#programme) | Organisers |
+| Speakers and topics. One speaker is listed, Avaz Asgarov, without a topic | [`src/data/speakers.ts`](CONTENT.md#new-speaker) | Organisers |
+| An email address for speakers and sponsors. The button opens Instagram for now | [`contactEmail`](CONTENT.md#contact-address) | Organisers |
 | An answer from AWS. There is none yet | | AWS |
-| Ownership of the Vercel project | [Vercel](DEPLOY.md#moving-the-vercel-project) | Both makers |
-| A check on a real iPhone (Safari) and in Firefox | [Checklist](DEPLOY.md#check-the-live-site) | Code |
+| Google Search Console | [`googleVerification`](CONTENT.md#google-search-console) | Owner of the site |
+| A check on a real iPhone | [Checklist](DEPLOY.md#check-the-live-site) | Code |
 | A licence. There is no `LICENSE` file | Root of the repository | Both makers |
 
 ## Already decided
@@ -31,8 +31,9 @@ As of 2 January 2027. Update this page when something here changes.
 | Decision | Why |
 | --- | --- |
 | The site is in English only | Each text is kept in one language. The old Azerbaijani wording is [in the history](ARCHITECTURE.md#history) |
+| Nothing is shown as settled before it is | The page says "preliminary" and "coming soon" instead of giving times that may change |
 | No sample speakers | A visitor could take an invented name for a real speaker. Only people who have confirmed are listed |
-| Visitors cannot type or upload anything in the sponsor section | It only invites. "WHO IS NEXT?" is a picture, not a text field, and companies get in touch through the button |
+| Visitors cannot type or upload anything in the sponsor section | It only invites. Companies get in touch through the button |
 | Sponsors are Luhive, Replit Baku and Azerbaijan Startup Community | All three have confirmed. A new one is added after confirming |
 
 Design decisions are in [DESIGN.md](DESIGN.md), technical ones in [ARCHITECTURE.md](ARCHITECTURE.md#performance-decisions).

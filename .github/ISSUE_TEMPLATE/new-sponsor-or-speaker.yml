@@ -25,11 +25,9 @@ body:
   - type: input
     id: about
     attributes:
-      label: Short description
-      description: What the company does, or the speaker's job title
-      placeholder: A platform for communities and events
-    validations:
-      required: true
+      label: Job title
+      description: Speakers only
+      placeholder: Cloud engineer
   - type: input
     id: link
     attributes:
@@ -46,7 +44,7 @@ body:
   - type: textarea
     id: talk
     attributes:
-      label: Talk topic and session
+      label: Talk topic
       description: Speakers only. Leave it empty if it is not known yet.
   - type: checkboxes
     id: confirmed
