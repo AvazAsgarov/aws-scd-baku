@@ -5,6 +5,8 @@ import { VENUE } from './venue';
 const open = Boolean(EVENT.registerUrl);
 const baku = (format: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...format, timeZone: 'Asia/Baku' }).format(midnight(TARGET));
 const MONTH = baku({ month: 'long' });
+/** How speakers and companies write to us. The sentence beside each button says it, the button says what for */
+const where = EVENT.contactEmail ? 'by email' : 'on Instagram';
 
 export const T = {
   host: VENUE.host,
@@ -15,24 +17,26 @@ export const T = {
   skip: 'Skip to content',
   // The main button, the same everywhere
   join: open ? 'Register' : EVENT.date ? 'Follow on Luhive' : 'Get the date on Luhive',
-  soon: 'Registration opens soon',
+  // beside the button at the top, until registration opens
+  soon: 'Luhive is our event page. Registration opens there soon.',
   nav: {
     label: 'Main menu', open: 'Menu', close: 'Close',
     links: { schedule: 'Schedule', speakers: 'Speakers', sponsors: 'Sponsors', venue: 'Venue', faq: 'FAQ', card: 'Your card' },
   },
   hero: {
-    month: 'April 2027', tba: 'exact day soon', free: 'Free', who: 'for all students',
+    topic: 'A free day about cloud, AI and your first job',
+    month: 'April 2027', tba: 'exact day soon',
     city: 'Baku skyline: Ismailiyya Palace, Maiden Tower, Flame Towers and Heydar Aliyev Center',
     globe: 'Globe with lines from Baku to AWS regions around the world',
     here: 'Baku, we are here', pause: 'Pause the globe', play: 'Spin the globe',
     flames: 'Light up the Flame Towers', by: 'Organised by Odlar Yurdu University, OYU Startup and Incubation Center and the AWS Student Builder Group at OYU',
   },
   about: {
-    big: 'One day about cloud, AI and your first job, run by students for students.',
+    big: 'Run by students, for students of any university and any level.',
     facts: [
-      ['Any university', 'You don’t have to study at Odlar Yurdu.'],
-      ['Any level', 'Complete beginners are welcome.'],
-      ['No ticket price', 'The whole day is free.'],
+      ['Three halls', 'One for talks, one for the workshop, one for stands and coffee.'],
+      ['Things to build', 'A site that goes online, or an AI assistant that knows your files.'],
+      ['People to ask', 'Companies and graduates take your questions on the panel.'],
     ],
   },
   prog: {
@@ -42,7 +46,7 @@ export const T = {
     pair: 'Two at the same time, choose one', swap: 'Swap', learn: 'You will learn',
     plan: 'My plan', empty: 'Press what you want to come to. It is saved here, on your device.',
     added: 'Added: #', removed: 'Removed: #', swapped: '# replaced @, they are at the same time.', cleared: 'Your plan is empty',
-    show: 'Show', hide: 'Hide', share: 'Save as an image', copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy', calendar: 'Add to calendar', clear: 'Clear',
+    show: 'Show', hide: 'Hide', share: 'Save as an image', copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy', calendar: 'Add to calendar', clear: 'Clear', undo: 'Undo', back: 'Your plan is back',
   },
   come: {
     title: 'Come for one talk or the whole day',
@@ -50,8 +54,8 @@ export const T = {
   // The countdown. # is the date or the number. Without JavaScript only `plain` is there
   count: {
     day: EVENT.date ? ['day until we meet', 'days until we meet'] : [`day until ${MONTH}`, `days until ${MONTH}`],
-    // beside the date at the top of the page
-    hero: [EVENT.date ? 'tomorrow' : 'in 1 day', 'in # days', 'today'],
+    // after the date at the top of the page: "April 2027, # days away"
+    hero: [EVENT.date ? 'tomorrow' : '1 day away', '# days away', 'today'],
     plain: EVENT.date ? 'We meet on #' : 'We meet in #',
     note: EVENT.date ? 'We meet on #.' : `We count to ${baku({ day: 'numeric', month: 'long' })} for now. When the exact day is set, we count to that.`,
     // the word at the end of the line of days
@@ -65,12 +69,11 @@ export const T = {
   },
   spk: {
     title: 'Speakers', soon: 'Topic coming soon',
-    call: 'Want to speak or show your project?', callText: 'Write to us and say what it is about.',
+    call: 'Want to speak or show your project?', callText: `Write to us ${where} and say what it is about.`, button: 'Offer a talk',
   },
-  contact: EVENT.contactEmail ? 'Write to us' : 'Message us on Instagram',
   sp: {
     title: 'Sponsors', cta: 'Meet your future colleagues',
-    ask: 'We expect 200+ students. Take one of these or all four.',
+    ask: `We expect 200+ students. Take one of these or all four, and write to us ${where}.`, button: 'Become a sponsor',
     // drawn in dots
     next: 'WHO IS NEXT?', nextText: 'More sponsors will be announced. Your company can be one of them.',
     offer: [

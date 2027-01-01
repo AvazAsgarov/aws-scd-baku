@@ -24,8 +24,8 @@ a,button,input{color:inherit}
 button,input{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ring);outline-offset:3px}
-/* places that a jump moves the focus to, see scripts/travel.ts */
-[tabindex="-1"]{outline:none}
+/* places that a jump moves the focus to, see scripts/travel.ts. Not the windows of the game, they are buttons */
+[tabindex="-1"]:not(button){outline:none}
 ::selection{background:var(--or-light);color:var(--ink)}
 
 .band{padding:clamp(64px,7.5vw,120px) var(--pad)}
@@ -46,14 +46,21 @@ button{cursor:pointer}
 .btn.ghost{background:none;box-shadow:inset 0 0 0 2px #ffffff80}
 @media(hover:hover){.btn.ghost:hover{background:#fff;color:var(--ink)}}
 .act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
-.soon{font-weight:600}
+.soon{max-width:17em;font-size:16px;line-height:1.35;text-wrap:balance}
 /* drawings that need JavaScript, and controls for them */
 @media(scripting:none){.js{display:none!important}}
 
 .seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{min-height:46px;padding:8px 18px;border:0;border-radius:6px;background:none;box-shadow:inset 0 0 0 2px currentColor;font-weight:500;transition:background .2s,color .2s}
+.seg button{min-width:44px;min-height:46px;padding:8px 18px;border:0;border-radius:6px;background:none;box-shadow:inset 0 0 0 2px currentColor;font-weight:500;transition:background .2s,color .2s}
 @media(hover:hover){.seg button:hover{background:#1314161a}}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* High contrast: the system takes away shadows and backgrounds, which draw our buttons and show what is chosen */
+@media(forced-colors:active){
+.btn,.seg button,.from button,.acts button,.size,.more{border:2px solid ButtonText!important}
+[aria-pressed=true]{forced-color-adjust:none;border-color:Highlight!important;background:Highlight!important;color:HighlightText!important}
+[aria-current]{text-decoration:underline!important}
+}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,*::details-content{animation:none!important;transition:none!important}}
 .fill{display:block;width:100%;height:100%}

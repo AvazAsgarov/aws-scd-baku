@@ -178,7 +178,8 @@ function play(button: HTMLButtonElement) {
     note.textContent = t.hint; keys.hidden = false; numbers();
     cells[0].focus({ preventScroll: true });
     await move(fit);
-    if (hero.dataset.play !== 'on') return;
+    // closed meanwhile, perhaps with a new game already in its place
+    if (signal.aborted || hero.dataset.play !== 'on') return;
     tick = bar.animate([{ transform: 'none' }, { transform: 'scaleX(0)' }], { duration: G.length, fill: 'both' });
     on = true; awake();
   };
@@ -215,7 +216,7 @@ function play(button: HTMLButtonElement) {
     result.classList.add('wait');
     setTimeout(() => { result.classList.remove('wait'); if (!result.hidden) title.focus({ preventScroll: true }); }, 1000);
     document.dispatchEvent(new Event('globe:resume'));
-    if (n >= G.win) back.then(() => { if (hero.dataset.play === 'end') fire.click(); });
+    if (n >= G.win) back.then(() => { if (!signal.aborted && hero.dataset.play === 'end') fire.click(); });
     // the image is ready before the press, a browser shares only right after one
     const link = `${t.url}/#play`, ready = import('./share').then((m) => m.poster(text, n >= G.win, JSON.parse(t.poster), t.event, t.url.replace('https://', '')));
     ready.catch(() => {});

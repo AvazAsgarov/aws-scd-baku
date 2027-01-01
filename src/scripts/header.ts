@@ -13,3 +13,15 @@ document.querySelectorAll('section[id]').forEach((el) => io.observe(el));
 menu.addEventListener('click', (e) => {
   if ((e.target as Element).closest('a') && menu.matches(':popover-open')) menu.hidePopover();
 });
+// on a wide screen the links stand in the bar, an open menu would stay above the page
+matchMedia('(min-width:1001px)').addEventListener('change', (e) => { if (e.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+
+// One main button at a time: the header steps back while another one to the same address is in view. Pages without
+// another one keep the header as it is
+const nav = menu.parentElement!, main = [...document.querySelectorAll<HTMLAnchorElement>('main a.btn')].filter((a) => a.href === menu.querySelector<HTMLAnchorElement>('.btn')!.href);
+const inView = new Set<Element>();
+const watch = new IntersectionObserver((list) => {
+  for (const e of list) if (e.isIntersecting) inView.add(e.target); else inView.delete(e.target);
+  nav.dataset.main = inView.size ? 'seen' : 'gone';
+}, { rootMargin: '-64px 0px 0px', threshold: 0.5 });
+for (const a of main) watch.observe(a);

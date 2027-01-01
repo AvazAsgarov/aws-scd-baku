@@ -24,7 +24,7 @@ const t = T.sp;
     <div>
       <h3>{t.cta}</h3>
       <p>{t.ask}</p>
-      <a class="btn" href={LINKS.contact} target="_blank" rel="noopener">{T.contact}</a>
+      <a class="btn" href={LINKS.contact} target="_blank" rel="noopener">{t.button}</a>
     </div>
     <dl>{t.offer.map(([what, how]) => <div><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
   </div>
@@ -41,7 +41,7 @@ const sign = (text: string): Paint => (c, cols, rows) => {
   word(first, 0.86)(c, cols, rows / 2); c.translate(0, rows / 2); word(rest.join(' '), 0.86)(c, cols, rows / 2);
 };
 const cv = document.querySelector<HTMLCanvasElement>('[data-sign]')!;
-dotField(cv, { gap: (w) => (w < 640 ? w / 52 : w / 118), ink: '#131416', dim: '#cfd0cb', hot: '#f04e00' }, sign(cv.dataset.sign!));
+dotField(cv, { gap: (w, h) => h / (w < 640 ? 25 : 17), ink: '#767774', dim: '#cfd0cb', hot: '#f04e00' }, sign(cv.dataset.sign!));
 </script>
 
 <style>
@@ -56,7 +56,7 @@ img{display:block;flex:none;width:auto;height:calc(var(--k)*var(--s));transform-
 @media(hover:hover){a.logo:hover img{transform:scale(1.04)}}
 
 .next{padding-top:clamp(20px,2.2vw,32px);border-top:2px solid var(--ink)}
-.next canvas{display:block;width:100%;height:clamp(150px,15.6vw,250px);cursor:crosshair;touch-action:pan-y}
+.next canvas{display:block;width:100%;height:clamp(110px,10vw,150px);cursor:crosshair;touch-action:pan-y}
 .next p{margin-top:14px;font-weight:500}
 
 .offer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(28px,5vw,80px);align-items:start;padding-top:clamp(40px,4.6vw,76px)}
@@ -69,7 +69,7 @@ dt{font-size:clamp(19px,1.5vw,23px);font-weight:600;letter-spacing:-.025em;line-
 @media(max-width:640px){
 ul,ul:is([data-n="2"],[data-n="4"]){--k:104px;grid-template-columns:minmax(0,1fr);padding:12px 0}
 .logo{min-height:0;margin:14px 0}
-.next canvas{height:190px}
+.next canvas{height:130px}
 dl>div{grid-template-columns:minmax(0,1fr)}
 }
 </style>

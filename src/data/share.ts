@@ -1,7 +1,8 @@
 // Words of the two pictures visitors can make: the share card and the schedule as an image
 import { EVENT } from './event';
 
-export const DESIGNS = { globe: 'Globe', dots: 'Dots', baku: 'Baku', lineup: 'Line-up', photo: 'Photo', ticket: 'Ticket', count: 'Countdown', invite: 'Invite' };
+// The first one is open at the start
+export const DESIGNS = { dots: 'Dots', globe: 'Globe', baku: 'Baku', lineup: 'Line-up', photo: 'Photo', ticket: 'Ticket', count: 'Countdown', invite: 'Invite' };
 export const COLOURS = { orange: 'Orange', black: 'Black', grey: 'Grey' };
 export const SHAPES = { post: 'Post', story: 'Story' };
 export type Design = keyof typeof DESIGNS;

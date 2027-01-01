@@ -20,7 +20,7 @@ As of 2 January 2027. Update this page when something here changes.
 | Registration on the event's own Luhive page | [`registerUrl`](CONTENT.md#registration) | Organisers |
 | Final times and halls | [`src/data/schedule.ts`](CONTENT.md#schedule) | Organisers |
 | Speakers and topics. One speaker is listed, Avaz Asgarov, without a topic | [`src/data/speakers.ts`](CONTENT.md#new-speaker) | Organisers |
-| An email address for speakers and sponsors. The button opens Instagram for now | [`contactEmail`](CONTENT.md#contact-address) | Organisers |
+| An email address for speakers and sponsors. The buttons open Instagram for now | [`contactEmail`](CONTENT.md#contact-address) | Organisers |
 | An answer from AWS. There is none yet | | AWS |
 | Google Search Console | [`googleVerification`](CONTENT.md#google-search-console) | Owner of the site |
 | A check on a real iPhone | [Checklist](DEPLOY.md#check-the-live-site) | Code |

@@ -12,12 +12,12 @@ const form = document.querySelector<HTMLFormElement>('#card form')!, $ = <E exte
 const name = $<HTMLInputElement>('[name=name]'), friend = $<HTMLInputElement>('[name=friend]'), say = $('.say'), wrong = $('.wrong'), view = $('.view');
 const big = $<HTMLCanvasElement>('.stage canvas'), c = big.getContext('2d')!, small = [...form.querySelectorAll<HTMLCanvasElement>('.strip canvas')];
 const tone = { ...TONE }, cities = new Map<string, HTMLCanvasElement>();
-let design: Design = 'globe', verb = $('[data-choice=verb] [aria-pressed=true]').textContent!, shape: Shape = 'post', photo: Photo | null = null, set: Logos | null = null;
+let design = ALL[0], verb = $('[data-choice=verb] [aria-pressed=true]').textContent!, shape: Shape = 'post', photo: Photo | null = null, set: Logos | null = null;
 /** The card's own clock, stands still while it rests */
 let time = STILL;
 const ptr = { x: 0, y: 0, f: 0, on: false };
 
-const plan = (): string[] => { try { return JSON.parse(localStorage.getItem('scd-plan') || '[]'); } catch { return []; } };
+const plan = (): string[] => { try { const ids: unknown = JSON.parse(localStorage.getItem('scd-plan')!); return Array.isArray(ids) ? ids : []; } catch { return []; } };
 const options = (id: Design) => ({ name: name.value, friend: friend.value, verb, shape, photo, logos: set, colour: tone[id], city: id === 'baku' ? (cities.get(skylineOf(tone.baku).join()) ?? null) : null, plan: plan(), t: STILL });
 
 // --- drawing: the large card with the next frame, the small ones one per frame after a short rest
@@ -75,7 +75,7 @@ for (const type of ['pointerleave', 'pointercancel'] as const) big.addEventListe
 const letters = () => { const all = `Aa${name.value}${friend.value}`; return fonts(all + all.toLocaleUpperCase('az')); };
 form.addEventListener('input', (e) => {
   if (e.target === name || e.target === friend) {
-    until = 0; say.textContent = wrong.textContent = '';
+    until = 0; say.textContent = wrong.textContent = ''; name.removeAttribute('aria-invalid');
     refresh();
     // letters outside the basic alphabet are in other font files
     letters().then(() => refresh(), () => {});
@@ -118,7 +118,7 @@ const finished = async () => {
   paint(cv.getContext('2d')!, design, { ...options(design), t: time });
   return png(cv, 'aws-scd-odlar-yurdu.png');
 };
-const named = () => { if (name.value.trim()) return true; wrong.textContent = CARD.empty; name.focus(); return false; };
+const named = () => { if (name.value.trim()) return true; wrong.textContent = CARD.empty; name.setAttribute('aria-invalid', 'true'); name.focus(); return false; };
 const phone = canShare(), copy = $('[data-copy]');
 if (phone) $('[type=submit]').textContent = CARD.share;
 else if ('ClipboardItem' in window && navigator.clipboard) copy.hidden = false;

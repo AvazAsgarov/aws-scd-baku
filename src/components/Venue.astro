@@ -34,18 +34,12 @@ const house = box([dx - 45, dy - 86, dx + 45, dy], 12);
     <p class="sr" role="status" data-say></p>
   </div>
 
+  {/* The map is between the choice of the station and the steps, so that on a phone a press on a step is seen on it */}
   <div class="walk">
     <h3 id="walk-from">{t.from}</h3>
     <div class="from" role="group" aria-labelledby="walk-from">
       {t.stations.map((s) => <button type="button" data-to={s.id} aria-pressed={s.id === first ? 'true' : 'false'}>{s.name}</button>)}
     </div>
-    <div class="ways" aria-live="polite">
-      {t.stations.map((s) => <div data-way={s.id} hidden={s.id !== first}>
-        <p class="long">{s.walk}</p>
-        <ol>{s.steps.map((text, i) => <li><button type="button" data-step={i} aria-pressed="false"><span>{text}</span><small>{map.routes[s.id].steps[i].metres} m</small></button></li>)}</ol>
-      </div>)}
-    </div>
-    <p class="hint">{t.hint}</p>
   </div>
 
   <div class="map">
@@ -54,7 +48,7 @@ const house = box([dx - 45, dy - 86, dx + 45, dy], 12);
         {plates.map((p) => (
           <div class:list={['plate', p.id, { on: p.id === first }]} data-plate={p.id} style={p.style}>
             <div class="sheet">
-              <img src="/map.svg" alt={t.alt} width={map.w} height={map.h} loading="lazy" decoding="async" />
+              <img src="/map.svg" alt={t.alt} aria-hidden={p.id === first ? 'false' : 'true'} width={map.w} height={map.h} loading="lazy" decoding="async" />
               <svg class="house" aria-hidden="true" style={house.style} viewBox={house.viewBox}><path d={map.venue} /></svg>
               <svg class="house unlit" aria-hidden="true" style={house.style} viewBox={house.viewBox}><path d={map.venue} /></svg>
               {p.routes.map((id) => {
@@ -87,6 +81,16 @@ const house = box([dx - 45, dy - 86, dx + 45, dy], 12);
     <svg class="defs" aria-hidden="true"><symbol id="walker" overflow="visible"><circle r="14" /><path d="M0-8.4a3.3 3.3 0 1 1 0 6.6a3.3 3.3 0 0 1 0-6.6zM-5.6 7.4v-1.6a5.6 5.6 0 0 1 11.2 0v1.6z" /></symbol></svg>
     <button class="size" type="button" data-other={t.smaller}>{t.larger}</button>
     <small><a href={t.creditUrl} target="_blank" rel="noopener">{t.credit}</a></small>
+  </div>
+
+  <div class="way">
+    <div class="ways" aria-live="polite">
+      {t.stations.map((s) => <div data-way={s.id} hidden={s.id !== first}>
+        <p class="long">{s.walk}</p>
+        <ol>{s.steps.map((text, i) => <li><button type="button" data-step={i} aria-pressed="false"><span>{text}</span><small>{map.routes[s.id].steps[i].metres} m</small></button></li>)}</ol>
+      </div>)}
+    </div>
+    <p class="hint">{t.hint}</p>
   </div>
 
   <div class="more">
@@ -143,12 +147,15 @@ const house = box([dx - 45, dy - 86, dx + 45, dy], 12);
   let route = root.dataset.first!;
   const isLarge = () => root.classList.contains('large');
   const shown = () => plates.get(isLarge() ? 'large' : route)!;
-  /** Only the walker on the screen can be reached with the keyboard. (inert would restyle a whole plate at each press) */
+  /** One picture of the map is read out, and only the walker on the screen can be reached with the keyboard. (inert would restyle a whole plate at each press) */
   const reach = () => {
-    for (const p of plates.values()) for (const [id, r] of p.routes) {
-      const on = p === shown() && id === route;
-      r.walks.tabIndex = on ? 0 : -1;
-      r.walks.setAttribute('aria-hidden', String(!on));
+    for (const p of plates.values()) {
+      get('img', p.el).setAttribute('aria-hidden', String(p !== shown()));
+      for (const [id, r] of p.routes) {
+        const on = p === shown() && id === route;
+        r.walks.tabIndex = on ? 0 : -1;
+        r.walks.setAttribute('aria-hidden', String(!on));
+      }
     }
   };
   const now = (p = shown()) => p.routes.get(route)!;
@@ -462,8 +469,8 @@ const house = box([dx - 45, dy - 86, dx + 45, dy], 12);
 
 <style>
 /* Text and routes on the left, the map on the right down to the edge. On a phone: address, routes, map, links */
-.venue{position:relative;display:grid;grid-template:auto auto 1fr/minmax(0,5fr) minmax(0,8fr);min-height:clamp(560px,50vw,760px);background:var(--grey);overflow:clip}
-.text,.walk,.more{grid-column:1;padding:0 32px 0 var(--pad)}
+.venue{position:relative;display:grid;grid-template:auto auto auto 1fr/minmax(0,5fr) minmax(0,8fr);min-height:clamp(560px,50vw,760px);background:var(--grey);overflow:clip}
+.text,.walk,.way,.more{grid-column:1;padding:0 32px 0 var(--pad)}
 .text{padding-top:clamp(56px,6vw,96px)}
 .more{padding-bottom:clamp(48px,5vw,80px)}
 .map{grid-area:1/2/-1/3;position:relative}
@@ -498,13 +505,13 @@ li small{font-size:15px;font-variant-numeric:tabular-nums}
 
 /* The camera. The sheet is as wide as the route needs, but never so small that an edge of the drawing shows.
    --l --r --t --b: free space around the route in px, for the labels. 1.5757 is the drawing's w / h. */
-.view{--l:150px;--r:120px;--t:90px;--b:100px;container-type:size;position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.view{--l:150px;--r:120px;--t:90px;--b:100px;container-type:size;position:absolute;inset:0;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none}
 .stage,.plate{position:absolute;inset:0}
 .plate{overflow:hidden;background:var(--grey);transform-origin:0 0}
 /* The plates never change places. The one on top is see-through when its route is not chosen */
-.plate:not(.on) .walks{pointer-events:none} /* on the plate itself it would restyle everything inside at each press */
+.plate:not(.on){pointer-events:none}
 .plate.narimanov:not(.on){opacity:.001} /* not 0: at 0 the browser puts off painting it until the press */
-.large .plate.large .walks{pointer-events:auto}
+.large .plate.large{pointer-events:auto}
 /* Safari keeps a layer at 0 painted, and saves the work of blending it in each frame */
 @supports (hanging-punctuation:first){.venue:not(.moving) .plate:not(.on){opacity:0}.large .plate.large{opacity:1!important}}
 .near .plate{will-change:transform,opacity}
@@ -520,6 +527,15 @@ position:absolute;left:calc(var(--mx) - var(--wide)*var(--x));top:calc(var(--my)
 .defs{position:absolute;width:0;height:0}
 /* The streets start softly beside the text instead of at a straight cut. A plain cover: a mask would be worked out again in every frame */
 @media(min-width:821px){.map::before{content:"";position:absolute;z-index:2;inset:0 auto 0 0;width:clamp(70px,9vw,150px);background:linear-gradient(to right,var(--grey),#e8e8e400);pointer-events:none}}
+
+/* Here the column of the map is narrow and high. The route may make the drawing smaller than the column, so its edges
+   are soft. The image is under everything else on the sheet, the soft edge right above it */
+@media(min-width:821px) and (max-width:1365px){
+.view{--l:134px;--r:48px}
+.sheet{z-index:0;--wide:max(min((100cqw - var(--l) - var(--r))/var(--bw),(100cqh - var(--t) - var(--b))/var(--bh)*1.5757),(100cqw - var(--mx))/(1 - var(--x)))}
+.sheet img{z-index:-2}
+.sheet::before{content:"";position:absolute;z-index:-1;inset:-1px;box-shadow:inset 0 0 50px 30px var(--grey)}
+}
 
 /* The route: an ink ribbon with a row of dots. --k is about the number of metres in one pixel */
 .sheet{--k:1.1;--stop:.974;--shift:-50%;--one:1}
@@ -566,6 +582,8 @@ position:absolute;left:calc(var(--mx) - var(--wide)*var(--x));top:calc(var(--my)
 .wait .done,.play .route.on .done{opacity:0}
 .wait .unlit,.play .unlit{opacity:1}
 
+/* the map is a picture, its colours carry the meaning */
+@media(forced-colors:active){.view{forced-color-adjust:none}}
 @media(min-width:1600px){
 .sheet{--k:.9}
 .narimanov .sheet{--k:1.2}
@@ -573,9 +591,9 @@ position:absolute;left:calc(var(--mx) - var(--wide)*var(--x));top:calc(var(--my)
 @media(max-width:820px){
 .sheet{--k:1.6;--stop:.965}
 .venue{display:block;min-height:0}
-.text,.walk,.more{padding-right:var(--pad)}
+.text,.walk,.way,.more{padding-right:var(--pad)}
 .walk{margin-top:30px}
-.map{height:420px;margin-top:26px}
+.map{height:clamp(350px,54svh,420px);margin-top:20px}
 .view{--l:90px;--r:90px;--t:56px;--b:112px}
 .more{padding-bottom:48px}
 .size{position:absolute;left:var(--pad);bottom:12px;display:block;min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:var(--ink);color:#fff;font-size:15px;font-weight:600}

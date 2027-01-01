@@ -59,7 +59,7 @@ The height also fell because sections were merged and removed.
 | `scripts/card.ts` | The share card. Loaded when the visitor comes within 900px of it and stops scrolling |
 | `scripts/schedule-image.ts`, `scripts/calendar.ts` | The schedule as an image and as a calendar file. Loaded when their button is pressed |
 | `scripts/quiet.ts` | Tells when the page stands still, for work that would disturb scrolling |
-| `scripts/header.ts` | Marks the current section in the menu |
+| `scripts/header.ts` | Marks the current section in the menu, and shows the main button in the header only while no other one is in view |
 | `scripts/travel.ts` | Jumps inside the page |
 | `scripts/insights.ts` | Vercel Web Analytics and Speed Insights, without cookies. Only in builds on Vercel |
 | In `Venue.astro` | Changes the route, enlarges the map on a phone, copies the address |

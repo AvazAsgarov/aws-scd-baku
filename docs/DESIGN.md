@@ -24,7 +24,7 @@ Tokens are in `:root` in `src/styles/global.css`.
 | `--line` | `#13141633` | Thin rules on light backgrounds |
 | `--ring` | `--ink`, `--or-light` inside `.dark` | Focus outline |
 
-Fixed greys: `#c9cace` for secondary text on dark, `#767774` for words in About that are not read yet, `#d8d8d2` for buildings on the map.
+Fixed greys: `#c9cace` for secondary text on dark, `#767774` for words in About that are not read yet, `#d8d8d2` for buildings on the map. `#767774` also draws "WHO IS NEXT?", so that it stays quieter than the real logos.
 
 WCAG contrast, computed from the hex values. Normal text needs 4.5, large text and interface parts need 3.
 
@@ -60,14 +60,14 @@ One family, Geologica, self-hosted as a variable font in `public/fonts/`.
 - Section padding: `.band`, `clamp(64px, 7.5vw, 120px)`. A section may reduce one side to sit closer to its neighbour.
 - Lists are separated by rules (1px `--line` or 2px ink), not by boxes.
 - No shadows. Labels on the map have a light outline so that they can be read over streets.
-- Buttons are at least 52px high; smaller controls are at least 42px.
+- Buttons are at least 52px high; smaller controls are at least 44px.
 
 ## Section order
 
 | Section | Background | Why here |
 |---|---|---|
-| Hero | Ink | What, when, where, that it is free, and how to join |
-| About | White | What the day is and who can come |
+| Hero | Ink | What it is about, that it is free, when, where, and how to join |
+| About | White | Who runs it, who it is for, and what you find there |
 | Schedule | Ink | What happens, when and in which hall |
 | Come | Light orange | The countdown and the main button, for people who have seen enough |
 | Speakers | White | Who talks, and how to become one |
@@ -85,18 +85,26 @@ Before you add a section, ask which existing one could hold the content. Version
 
 The same button is in the header, the hero, the orange section and the closing. Its words are decided in one place and say what happens now: "Get the date on Luhive" while the day is open, "Follow on Luhive" when the day is known, "Register" when registration opens. Do not give one of them other words.
 
+Only one is on the screen at a time. On a wide screen the one in the header steps back, and keeps its place, while another is in view. Up to 1000px the header shows the name of the event, and the button takes its place when no other one is in view. Pages without another main button keep the header as it is. Without JavaScript the header keeps its button and the menu.
+
+Beside the button at the top a sentence says what Luhive is. The buttons for speakers and sponsors are not main buttons: each says what it is for, and the text beside it says where the message goes. The one for speakers is outlined, so that it does not compete.
+
 ## Schedule
 
 - While the times are a draft, the page says so once, under the heading.
 - Time, name and description are visible without a click. "You will learn" shows for the session you look at, not for all at once.
 - The times are stops on one orange line. An orange session is in the visitor's plan, and orange means nothing else there.
-- A mouse chooses by pointing, a keyboard with Tab. On a phone the picture stays under the header and follows the scroll.
+- A mouse chooses by pointing, a keyboard with Tab. On a phone a small picture stays under the header and follows the scroll. On a very low screen it scrolls away.
+- "Save as an image" stands under the heading for the whole schedule, and in the plan once there is one.
+- "Clear" offers "Undo" for seven seconds.
 
 ## Share card
 
 - The visitor's name is the hero of every card. The event comes second, the logos last.
 - Each design has one idea and its own picture: globe, dotted name, skyline, line-up, photo, ticket, countdown, invitation. A new design needs a new idea, not a new colour.
 - The cards use the colours, the typeface and the dots of the page.
+- It opens with the dotted name in orange, because it changes with every letter somebody types.
+- On a phone the button to share stays at the bottom, but only once the card is in view. Nothing that appears later may move the card: the field for a friend opens below it.
 - The globe and the invitation move for 5 seconds after they appear or are touched, then rest.
 
 ## Motion on load and scroll
@@ -129,8 +137,18 @@ The CSS scroll ones sit inside `@supports (animation-timeline: ...)` and `@media
 - Every second a push runs from the event to today. It arrives when the clock changes.
 - The first look starts at the event and runs back to today. "Run to April", or a click on the line, goes there and back in 3.6 seconds.
 - The clock counts to the next midnight, because the days are calendar days. Do not put hours to the event next to them: the two would not agree.
+- The clock is a detail: small, after the button.
 - While the day is open it says that it counts to the first of the month.
 - With reduced motion the line and the clock stand still, and the clock has no seconds.
+
+## Map
+
+- The whole route, both labels and the university are in view at every width. In a narrow column the drawing gets smaller than its frame, and its edges are soft.
+- On a phone the map stands between the choice of the station and the steps, so that a pressed step is seen on it.
+
+## High contrast
+
+With forced colours the system removes shadows and backgrounds, which draw our outlines and show what is chosen. `global.css` gives the buttons a real border and the chosen one the system's highlight. A new control with a pressed state needs `aria-pressed`, then it works by itself.
 
 ## Games
 

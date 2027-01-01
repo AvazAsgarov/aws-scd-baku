@@ -54,11 +54,11 @@ When registration opens, put its address in `registerUrl` in `src/data/event.ts`
 registerUrl: 'https://oyu.luhive.com/your-event-page',
 ```
 
-Every main button then says "Register" and opens it, the note "Registration opens soon" goes away, and the FAQ says that registration is open. While it is empty (`''`), the buttons open our general Luhive page. Don't delete the line itself.
+Every main button then says "Register" and opens it, the note "Luhive is our event page. Registration opens there soon." goes away, and the FAQ says that registration is open. While it is empty (`''`), the buttons open our general Luhive page. Don't delete the line itself.
 
 ## Contact address
 
-Speakers and companies reach us through one button, which is in both the speaker and the sponsor section. While `contactEmail` in `src/data/event.ts` is empty, it says "Message us on Instagram". Fill it in and the button says "Write to us" and opens an email.
+Speakers press "Offer a talk", companies press "Become a sponsor". While `contactEmail` in `src/data/event.ts` is empty, both open a message on Instagram and the texts beside them say "Write to us on Instagram". Fill it in, and they open an email and the texts say "by email".
 
 ```ts
 contactEmail: 'name@example.com',
@@ -82,7 +82,7 @@ Everything is in `src/data/schedule.ts`. To move a session, change its times:
 
 ## Share card
 
-The words on the cards and the names of the designs are in `src/data/share.ts`. Date and place come from `event.ts` and `venue.ts`. How the cards are drawn: [Schedule and share card](ARCHITECTURE.md#schedule-and-share-card).
+The words on the cards and the names of the designs are in `src/data/share.ts`. The first design in the list is the one that is open at the start. Date and place come from `event.ts` and `venue.ts`. How the cards are drawn: [Schedule and share card](ARCHITECTURE.md#schedule-and-share-card).
 
 ## New speaker
 

@@ -38,13 +38,15 @@ const pieces = (s: string) => ('Segmenter' in Intl ? [...new Intl.Segmenter().se
 /** The words of a name without emoji between them, unless there is nothing else */
 const words = (s: string) => { const all = s.split(' '), real = all.filter((w) => /\p{L}/u.test(w)); return real.length ? real : all; };
 const initials = (s: string) => words(s).slice(0, 2).map((w) => pieces(w)[0].toLocaleUpperCase('az')).join('');
+/** Arabic, Hebrew and their relatives run from right to left and join their letters, so such a word stays whole */
+const whole = (s: string) => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(s);
 /** Letters side by side from edge to edge, as high as the grid. An accent takes its height from the letter below it */
-const letters = (text: string): Paint => (c, cols, rows) => {
+const letters = (parts: string[], stretch = 2.2): Paint => (c, cols, rows) => {
   c.font = `800 100px ${FONT}`; c.textAlign = 'left';
-  const list = pieces(text).map((l) => { const m = c.measureText(l); return { l, left: m.actualBoundingBoxLeft, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, up: m.actualBoundingBoxAscent, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent }; });
+  const list = parts.map((l) => { const m = c.measureText(l); return { l, left: m.actualBoundingBoxLeft, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, up: m.actualBoundingBoxAscent, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent }; });
   const air = 2.6, sum = list.reduce((n, m) => n + m.w, 0), tall = Math.min(...list.map((m) => rows / m.h)), k = Math.min(tall * 1.5, (cols - air * (list.length - 1)) / sum);
   let x = 0;
-  for (const m of list) { const ky = Math.min(rows / m.h, k * 2.2); c.save(); c.translate(x + m.left * k, (rows - m.h * ky) / 2 + m.up * ky); c.scale(k, ky); c.fillText(m.l, 0, 0); c.restore(); x += m.w * k + air; }
+  for (const m of list) { const ky = Math.min(rows / m.h, k * stretch); c.save(); c.translate(x + m.left * k, (rows - m.h * ky) / 2 + m.up * ky); c.scale(k, ky); c.fillText(m.l, 0, 0); c.restore(); x += m.w * k + air; }
 };
 const disc = (c: Ctx, x: number, y: number, r: number, color: string) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 
@@ -172,11 +174,11 @@ const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => void> = {
   // the first name in large dotted letters, cut into lines as on a poster
   dots(c, o, T) {
     head(c, o, o.safe + 62, T.ink, T.pop);
-    const all = pieces(words(o.name)[0].toLocaleUpperCase('az')).slice(0, 15), n = all.length, count = Math.ceil(n / (n <= 4 ? 2 : n <= 9 ? 3 : 5));
+    const word = words(o.name)[0], one = whole(word), all = one ? [word] : pieces(word.toLocaleUpperCase('az')).slice(0, 15), n = all.length, count = Math.ceil(n / (n <= 4 ? 2 : n <= 9 ? 3 : 5));
     // lines of nearly the same length: 5 letters are 3 and 2, 7 are 3, 2 and 2
-    const cut = Array.from({ length: count + 1 }, (_, i) => Math.ceil((i * n) / count)), list = cut.slice(1).map((end, i) => all.slice(cut[i], end).join(''));
+    const cut = Array.from({ length: count + 1 }, (_, i) => Math.ceil((i * n) / count)), list = cut.slice(1).map((end, i) => all.slice(cut[i], end));
     const top = o.safe + 190, h = o.h - o.safe - 346 - top, gap = 14, cols = Math.floor(W / gap), rows = Math.floor(h / list.length / gap) - 2;
-    list.forEach((l, i) => dots(c, letters(l), L, top + i * (h / list.length), cols, rows, gap, i % 2 ? (o.colour === 'orange' ? '#ffffff' : T.pop) : T.ink, o.colour === 'black' ? '#4a4d53' : '#13141640'));
+    list.forEach((l, i) => dots(c, letters(l, one ? 1.3 : undefined), L, top + i * (h / list.length), cols, rows, gap, i % 2 ? (o.colour === 'orange' ? '#ffffff' : T.pop) : T.ink, o.colour === 'black' ? '#4a4d53' : '#13141640'));
     foot(c, o, T);
   },
   // a festival poster of the sessions in the visitor's plan. No times: a shared picture cannot be corrected later

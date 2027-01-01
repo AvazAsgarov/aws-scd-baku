@@ -5,6 +5,8 @@ import { choice } from './choice';
 import { dotField } from './dots';
 
 const KEY = 'scd-plan';
+/** ms: how long a cleared plan can be brought back */
+const UNDO = 7000;
 const root = document.getElementById('schedule')!, list = root.querySelector('ol')!, plan = root.querySelector<HTMLElement>('.plan')!;
 const cells = [...list.querySelectorAll<HTMLElement>('.cell')];
 const button = (cell: HTMLElement) => cell.querySelector('button')!;
@@ -61,6 +63,15 @@ const draw = () => {
     return li;
   }));
 };
+/** What "Clear" took away, while it can still be undone */
+let lost: string[] = [], undo = 0;
+const wipe = plan.querySelector<HTMLElement>('[data-do=clear]')!;
+const final = () => {
+  if (!undo) return;
+  clearTimeout(undo); undo = 0;
+  plan.removeAttribute('data-undo');
+  [wipe.textContent, wipe.dataset.other] = [wipe.dataset.other!, wipe.textContent!];
+};
 /** loud: also shown in the plan, not only read out */
 const keep = (text: string, loud = false) => {
   status.textContent = text; say.textContent = text; say.hidden = !loud;
@@ -69,6 +80,7 @@ const keep = (text: string, loud = false) => {
   dispatchEvent(new Event('scd-plan')); // the line-up card shows it
 };
 const press = (cell: HTMLElement) => {
+  final();
   const id = cell.dataset.id!, { added, removed, swapped } = plan.dataset;
   if (mine.delete(id)) return keep(removed!.replace('#', name(cell)));
   const out = chosen().filter((c) => cell.dataset.clash?.split(' ').includes(c.dataset.id!));
@@ -81,6 +93,8 @@ const open = (is: boolean) => {
   plan.toggleAttribute('data-open', is); more.setAttribute('aria-expanded', String(is));
   [more.textContent, more.dataset.other] = [more.dataset.other!, more.textContent!];
 };
+// on a phone the open plan lies over the list and would hide what the keyboard is on
+root.querySelector('.table')!.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) open(false); });
 more.addEventListener('click', () => open(more.getAttribute('aria-expanded') === 'false'));
 
 for (const cell of cells) {
@@ -102,9 +116,14 @@ const flash = (b: HTMLElement, text: string) => {
 plan.addEventListener('click', async (e) => {
   const b = (e.target as Element).closest<HTMLElement>('[data-do]');
   if (!b) return;
-  if (b.dataset.do === 'clear') {
-    mine.clear(); open(false); keep(plan.dataset.cleared!);
-    button(cells[0]).focus({ preventScroll: true });
+  if (b === wipe && undo) { final(); mine = new Set(lost); keep(plan.dataset.back!); }
+  else if (b === wipe) {
+    lost = [...mine]; mine.clear(); keep(plan.dataset.cleared!, true);
+    plan.setAttribute('data-undo', '');
+    [wipe.textContent, wipe.dataset.other] = [wipe.dataset.other!, wipe.textContent!];
+    // the button stays while the keyboard is on it
+    const end = () => { if (wipe.matches(':focus-visible')) { undo = window.setTimeout(end, 1000); return; } final(); open(false); say.hidden = true; };
+    undo = window.setTimeout(end, UNDO);
   } else if (b.dataset.do === 'copy') {
     const text = [root.dataset.name, ...chosen().map((c) => `${c.dataset.from} ${name(c)}${c.querySelector('.where')!.textContent}`), root.dataset.url].join('\n');
     navigator.clipboard.writeText(text).then(() => flash(b, b.dataset.done!), () => flash(b, b.dataset.failed!));

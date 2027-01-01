@@ -25,7 +25,7 @@ const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2);
 // and the line is put together from these pictures. They are made one at a time while the browser has nothing to do.
 type Sheet = { size: number; cell: number; pic: HTMLCanvasElement };
 let sheets: Sheet[] = [], tail: HTMLCanvasElement | null = null, ready = false;
-let big = 0, front = 0, left = 0, wide = 0, gaps: number[] = [];
+let big = 0, front = 0, left = 0, wide = 0, rise = 0, gaps: number[] = [];
 const ROOM = 0.08, TALL = 0.76 + 2 * ROOM; // of the size: the edge around a digit, and the height of its picture
 /** Share of the front size, width of the outline and its colour: further away it is thinner and closer to the orange */
 const SIZES: [number, number, string][] = [[0.6, 0.03, INK], [0.24, 0.042, '#33200e'], [0.11, 0.06, '#57300b']];
@@ -55,9 +55,11 @@ function* prepare() {
   type(c, 100);
   const first = c.measureText(count ? String(count) : words.end);
   gaps = Array.from({ length: 10 }, (_, d) => c.measureText(String(d)).width / 100);
-  wide = c.measureText(words.end).width / 100; front = first.width / 100;
+  const end = c.measureText(words.end);
+  // the height of the word with the gap around it, so that the dot of an i is never cut
+  wide = end.width / 100; rise = end.actualBoundingBoxAscent / 100 + 0.05; front = first.width / 100;
   // the front number takes the height, or a good part of the width; at zero the word at the end has all the room
-  big = count ? Math.min(H, (W * (W < 600 ? 0.62 : 0.43)) / front) : Math.min(H / 1.05, (W - 2 * pad) / wide);
+  big = count ? Math.min(H, (W * (W < 600 ? 0.62 : 0.43)) / front) : Math.min(H / (rise + 0.25), (W - 2 * pad) / wide);
   left = pad + (first.actualBoundingBoxLeft / 100) * big;
   // until it is seen it waits at the end of the line, where the first look starts
   if (!met && count > 1) at = count - 0.6;
@@ -106,7 +108,7 @@ const draw = () => {
   const rest = count - at, close = Math.max(0, 1 - rest / 3) ** 1.5;
   let space = room * (0.26 + 0.74 * close);
   if (count === 1) space = Math.min(space, room - front * big * (1 - at) - big * 0.05);
-  const end = count ? Math.min(Math.max((big * 1.6) / (1 + 0.3 * Math.max(0, rest) ** 0.86), phone ? 17 : 30), space / wide) : big;
+  const end = count ? Math.min(Math.max((big * 1.6) / (1 + 0.3 * Math.max(0, rest) ** 0.86), phone ? 17 : 30), space / wide, H / (rise + 0.25)) : big;
   const word = W - pad - wide * end, reach = Math.max(1, word - end * 0.3 - left);
   // The second number stands clear of the front one: beside it, or on a narrow screen above it. Further away the
   // numbers shrink faster than the steps between them, so none covers its neighbour
@@ -127,7 +129,7 @@ const draw = () => {
     const p = calm ? -1 : ((beat + (PUSH * k) / Math.max(1, count)) % 1000) / HOP, up = p >= 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
     // a day that is behind us leaves to the left
     const base = z < 1 && !last ? floor : sky + (floor - sky) / Math.max(1, z);
-    const y = (last ? Math.min(count > 1 ? Math.max(base, sky + end * 0.2) : base, H - size * 0.25) : base) - up * size * (k ? 0.12 : 0.035);
+    const y = (last ? Math.max(Math.min(count > 1 ? Math.max(base, sky + end * 0.2) : base, H - size * 0.25), size * rise) : base) - up * size * (k ? 0.12 : 0.035);
     if (last && tail && at) { const s = size / (room / wide) * q; c.drawImage(tail, x - ROOM * size, y - (0.76 + ROOM) * size, tail.width * s, tail.height * s); continue; }
     if (last || (!k && !at)) { type(c, size); write(c, last ? words.end : text, x, y, size); continue; }
     const sheet = sheets.findLast((s) => s.size > size) ?? sheets[0], s = (size / sheet.size) * q, tall = sheet.pic.height / 2;
