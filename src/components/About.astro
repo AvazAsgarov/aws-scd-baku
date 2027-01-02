@@ -3,18 +3,35 @@ import { T } from '@/data/text';
 
 const words = T.about.big.split(' ');
 ---
-<section class="band">
+<section class="band about">
   {/* each word lights up as the sentence scrolls past */}
   <p class="big" style={`--n:${words.length}`}>{words.map((w, i) => <span style={`--i:${i}`}>{`${w} `}</span>)}</p>
+  {/* one dot is one person: the same crowd fills the halls and takes another shape for each fact */}
+  <div class="crowd js"><canvas data-crowd aria-hidden="true"></canvas></div>
   <dl>{T.about.facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
 </section>
 
+<script>import '@/scripts/crowd';</script>
+
 <style>
-.big{max-width:19em;font-size:clamp(29px,4.4vw,68px);font-weight:600;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(20px,3vw,48px);margin-top:clamp(36px,4vw,64px)}
-dt{font-weight:600;font-size:20px;letter-spacing:-.02em}
-dd{max-width:22em;margin-top:4px}
-@media(max-width:720px){dl{grid-template-columns:minmax(0,1fr)}}
+.about{display:grid;grid-template:auto 1fr/minmax(0,7fr) minmax(0,6fr);gap:clamp(28px,3vw,48px) clamp(32px,5vw,90px)}
+.big{font-size:clamp(29px,4.2vw,72px);font-weight:600;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+/* From the middle of the page to the margin, as high as the text beside it */
+.crowd{position:relative;grid-area:1/2/3/3;min-height:clamp(300px,36vw,620px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+dl{align-self:end}
+dl>div{position:relative;display:grid;grid-template-columns:minmax(8.6em,2fr) minmax(0,5fr);gap:2px 16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line)}
+/* a strong rule on the fact that the crowd shows */
+dl>div::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 0;transition:transform .35s var(--ease)}
+dl>.on::before{transform:none}
+dt{font-weight:600;font-size:20px;letter-spacing:-.02em;line-height:1.3}
+dd{max-width:24em;text-wrap:balance}
+@media(max-width:1000px){dl>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+.about{display:block}
+.crowd{min-height:0;height:48vw;margin:28px 0 30px}
+dl>div{padding:14px 0 16px}
+}
 @supports (animation-timeline:view()){
 @media (prefers-reduced-motion:no-preference){
 .big{view-timeline:--line block}

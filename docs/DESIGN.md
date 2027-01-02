@@ -6,7 +6,7 @@ How the site looks and why. For how it is built, see [ARCHITECTURE.md](ARCHITECT
 
 The page has two graphic languages and no others.
 
-1. **Dots.** The land on the hero globe is made of dots. The same dots draw the schedule pictures, the initials of a speaker without a photo, the walking route and the parks on the map, the 404 page, the fire on the Flame Towers and the site icon. If a section needs a picture, try dots first.
+1. **Dots.** The land on the hero globe is made of dots. The same dots draw the schedule pictures, the initials of a speaker without a photo, the crowd in About, the microphone in Speakers, the walking route and the parks on the map, the 404 page, the fire on the Flame Towers and the site icon. If a section needs a picture, try dots first.
 2. **The Baku skyline**, a thin line drawing of Ismailiyya Palace, the Maiden Tower, the Flame Towers and the Heydar Aliyev Center. It appears in the hero and on the link cover.
 
 The hero joins them: the globe rises behind the city like a moon, with lines from Baku to AWS regions.
@@ -19,7 +19,7 @@ Tokens are in `:root` in `src/styles/global.css`.
 |---|---|---|
 | `--ink` | `#131416` | Text, dark sections, main buttons, strong rules |
 | `--or-light` | `#fb8a1c` | The orange section, the main button on dark, the schedule line and its chosen stop, a session in the plan, the route on the map, text selection, focus ring on dark |
-| `--or` | `#f04e00` | Small accents. No stylesheet uses the token now. The same value is written directly where a canvas or SVG needs it: dots near the pointer on light, the fire, the venue on the map, the site icon |
+| `--or` | `#f04e00` | Small accents. No stylesheet uses the token now. The same value is written directly where a canvas or SVG needs it: dots near the pointer on light, the people in front in the crowd, the fire, the venue on the map, the site icon |
 | `--grey` | `#e8e8e4` | Venue section, behind photos |
 | `--line` | `#13141633` | Thin rules on light backgrounds |
 | `--ring` | `--ink`, `--or-light` inside `.dark` | Focus outline |
@@ -70,7 +70,7 @@ One family, Geologica, self-hosted as a variable font in `public/fonts/`.
 | About | White | Who runs it, who it is for, and what you find there |
 | Schedule | Ink | What happens, when and in which hall |
 | Come | Light orange | The countdown and the main button, for people who have seen enough |
-| Speakers | White | Who talks, and how to become one |
+| Speakers | White | Who talks, and how to become one. An open microphone in dots stands in the frame of a photo beside the call: a place, not a made-up person. While there is one speaker, both get half of the row |
 | Sponsors | White | Who supports it, and what a sponsor gets |
 | Venue | Grey | How to walk there from the metro |
 | FAQ | White | What is still unclear |
@@ -85,9 +85,16 @@ Before you add a section, ask which existing one could hold the content. Version
 
 The same button is in the header, the hero, the orange section and the closing. Its words are decided in one place and say what happens now: "Get the date on Luhive" while the day is open, "Follow on Luhive" when the day is known, "Register" when registration opens. Do not give one of them other words.
 
-Only one is on the screen at a time. On a wide screen the one in the header steps back, and keeps its place, while another is in view. Up to 1000px the header shows the name of the event, and the button takes its place when no other one is in view. Pages without another main button keep the header as it is. Without JavaScript the header keeps its button and the menu.
+Only one is on the screen at a time. On a wide screen the one in the header steps back while another is in view, and the links glide to the margin. They move with a transform, so nothing else changes its place. Up to 1000px the header shows the name of the event, and the button takes its place when no other one is in view. Pages without another main button keep the header as it is. Without JavaScript the header keeps its button and the menu.
 
 Beside the button at the top a sentence says what Luhive is. The buttons for speakers and sponsors are not main buttons: each says what it is for, and the text beside it says where the message goes. The one for speakers is outlined, so that it does not compete.
+
+## About
+
+- The picture is a crowd of about 200 dots. One dot is one person, orange is somebody who stands in front: a speaker, a helper, a company.
+- It shows a plan of the three halls. For the other two facts the same people walk into another shape, `</>` and `?`. They walk, the picture is never swapped. That is what makes it different from the picture in the schedule.
+- The fact that the crowd shows has the strong rule above it.
+- It has no number beside it. Do not add one.
 
 ## Schedule
 
@@ -104,7 +111,7 @@ Beside the button at the top a sentence says what Luhive is. The buttons for spe
 - Each design has one idea and its own picture: globe, dotted name, skyline, line-up, photo, ticket, countdown, invitation. A new design needs a new idea, not a new colour.
 - The cards use the colours, the typeface and the dots of the page.
 - It opens with the dotted name in orange, because it changes with every letter somebody types.
-- On a phone the button to share stays at the bottom, but only once the card is in view. Nothing that appears later may move the card: the field for a friend opens below it.
+- On a phone the button to share stays at the bottom, but only once the card is in view. Nothing that appears later may push the card: the field for a friend opens below it, and the page scrolls up by what is hidden behind the button.
 - The globe and the invitation move for 5 seconds after they appear or are touched, then rest.
 
 ## Motion on load and scroll
@@ -114,6 +121,7 @@ Beside the button at the top a sentence says what Luhive is. The buttons for spe
 | Hero, on load | Once, the globe and the city rise into place in 850ms. The `h1` is there from the first frame and is never hidden | CSS animation, no JavaScript |
 | Hero | The globe sets behind the city | CSS, `animation-timeline: scroll()` |
 | About | Words darken one after another as you read | CSS, a named `view-timeline`; each word has an index `--i` |
+| About | The crowd comes in once and takes its seats. It walks again when a mouse points at a fact; on a phone, when a fact reaches the reading line | `scripts/crowd.ts`, about a second, then still |
 | Schedule | The orange line grows along the times. On a phone the picture changes with the session under it | CSS, a named `view-timeline`; an `IntersectionObserver` for the picture |
 | Venue | The first time the map is seen, the route draws itself in 2.4 seconds, a walker goes along, and the university lights up | CSS animation, started by an `IntersectionObserver`. Choosing the other station plays its route |
 | Closing | The Flame Towers catch fire from the bottom up. Once they are fully in view, the flag plays one time, under 5 seconds, and the fire stands still again | A scroll listener, `scripts/flames.ts` |
@@ -123,12 +131,12 @@ The CSS scroll ones sit inside `@supports (animation-timeline: ...)` and `@media
 ## Motion rules
 
 - Motion needs a cause: scroll, pointer, click, a key or a changed value. There are three exceptions: the hero entrance on load, the hero globe, which keeps turning and has a pause button, and the countdown, which beats once a second while it is on the screen. Do not add a fourth.
-- An idle page is still, apart from the globe and the countdown. What a cause starts must come to rest: the route in under 3 seconds, the closing show in under 5, the towers in the hero in 11.
+- An idle page is still, apart from the globe and the countdown. What a cause starts must come to rest: the route in under 3 seconds, the closing show in under 5, the towers in the hero in 11, the crowd in 2.
 - Interface transitions last 0.15 to 0.35s with `--ease`. The map takes 0.7s to move to another route.
 - Hover styles go behind `@media(hover:hover)`, so that a tap does not leave them stuck on a phone.
 - Jumps: up to one and a half screens the page scrolls smoothly. Further away the screen goes dark for a moment and opens at the new place. Do not use `scroll-behavior: smooth` for the whole page; it drags the visitor through every section and stutters.
 - With reduced motion, the globe starts paused, dots change without easing and ignore the pointer, jumps are instant, and `global.css` turns off CSS animations and transitions.
-- One scroll moment per section at most. Speakers, Sponsors and FAQ have none, and that is intended.
+- One scroll moment per section at most; in About the words and the crowd are one, both follow the reading. Speakers, Sponsors and FAQ have none, and that is intended.
 
 ## Countdown
 

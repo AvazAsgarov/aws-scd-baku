@@ -43,7 +43,7 @@ button{min-height:44px;padding:0;border:0;background:none;font-weight:600;text-d
 @media(prefers-reduced-motion:reduce){button{display:none}}
 @media(max-width:1100px){
 .count{grid-template-columns:1fr 1fr;row-gap:28px}
-canvas{height:clamp(260px,52vw,520px);margin-bottom:0}
+canvas{height:clamp(260px,52vw,min(520px,54svh));margin-bottom:0}
 .say{grid-column:1/-1}
 }
 @media(max-width:600px){

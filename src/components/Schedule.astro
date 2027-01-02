@@ -121,7 +121,7 @@ ol{grid-template-rows:var(--rows)}
 .learn li,.points :global(li){position:relative;padding:2px 0 2px 18px}
 .learn li::before,.points :global(li::before){content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--or-light)}
 .cell.on .learn li::before{background:var(--ink)}
-.points{height:112px;margin-top:10px;font-size:16px;line-height:1.35}
+.points{height:136px;margin-top:10px;font-size:16px;line-height:1.35}
 .points :global(b){display:block;margin-bottom:3px;font-weight:600}
 @media(min-width:1120px) and (scripting:enabled){.learn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.learn summary{display:none}}
 .plus{position:absolute;right:14px;top:13px;width:16px;height:16px;font-style:normal;transition:transform .35s var(--ease)}
@@ -155,6 +155,8 @@ h3 span{margin-left:4px;padding:1px 9px;border-radius:4px;background:var(--or-li
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .acts button{min-height:44px;padding:6px 14px;border:0;border-radius:6px;background:none;box-shadow:inset 0 0 0 2px currentColor;font-size:16px;font-weight:600}
 @media(hover:hover){.acts button:hover{background:var(--or-light);color:var(--ink);box-shadow:none}}
+
+@media(min-width:1760px){section{grid-template-columns:minmax(0,392px) minmax(0,1fr)}.side canvas{height:232px}.cell{padding:11px 16px 12px}}
 
 /* A list: the sessions are stops on the line themselves */
 @media(max-width:1119px){
@@ -193,7 +195,7 @@ canvas{height:clamp(54px,9svh,78px)}
 .more{display:block;min-height:44px;padding:6px 14px;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .plan ul{grid-column:1/-1;max-height:38svh;margin:4px 0 0}
 .acts{grid-column:1/-1;margin:12px 7px 7px 0}
-.acts button{flex:1 1 auto}
+.acts button{flex:1 1 auto;padding:6px 10px}
 }
 /* a phone on its side needs the height for the list */
 @media(max-width:820px) and (max-height:520px){.screen{position:static}}

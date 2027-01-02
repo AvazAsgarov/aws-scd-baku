@@ -4,7 +4,7 @@ import { LINKS, T } from '@/data/text';
 
 const t = T.nav;
 ---
-<nav class="dark" aria-label={t.label}>
+<nav class="dark" aria-label={t.label} data-main={Astro.url.pathname === '/' ? 'seen' : undefined}>
   <div class="place">
     <a class="brand" href="/" translate="no">{EVENT.short}</a>
     {/* On small screens the main button takes the place of the name while no other one is in view, see scripts/header.ts */}
@@ -35,11 +35,15 @@ button{display:none;min-height:44px;padding:0 0 0 16px;border:0;background:none;
 button span:last-child,nav:has(:popover-open) span:first-child{display:none}
 nav:has(:popover-open) span:last-child{display:inline}
 @media(min-width:1001px) and (max-width:1200px){nav{gap:20px}.links{gap:18px}}
-/* One main button at a time. The one in the header leaves while another is in view. It waits a moment before it comes
-   back, so that a button that flies past in a fast scroll changes nothing */
-@media(min-width:1001px){
-.links .btn{transition:background .2s,color .2s,transform .15s var(--ease),opacity .2s .15s,visibility 0s .15s}
-nav[data-main=seen] .links .btn{opacity:0;visibility:hidden;transition:opacity .2s .06s,visibility 0s .26s}
+/* One main button at a time. The one in the header leaves while another is in view, and the links move to the margin.
+   It waits a moment before it comes back, so that a button that flies past in a fast scroll changes nothing.
+   --by is the room of the button, [data-live] comes after the first frame: both from scripts/header.ts */
+@media(min-width:1001px) and (scripting:enabled){
+nav[data-live] .links a:not(.btn){transition:background-size .3s var(--ease),transform .45s .12s var(--ease)}
+nav[data-live] .links .btn{transition:background .2s,color .2s,transform .15s var(--ease),opacity .2s .3s,visibility 0s .3s}
+nav[data-main=seen] .links a:not(.btn){transform:translateX(var(--by,0))}
+nav[data-main=seen] .links .btn{opacity:0;visibility:hidden}
+nav[data-live][data-main=seen] .links .btn{transition:opacity .15s .06s,visibility 0s .21s}
 }
 @media(max-width:1000px){
 .brand,.quick{transition:background .2s,color .2s,opacity .2s .15s,transform .3s .15s var(--ease),visibility 0s .15s}

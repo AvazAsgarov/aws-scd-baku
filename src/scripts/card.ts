@@ -89,7 +89,11 @@ const show = (id: Design) => {
   $('.move').hidden = id !== 'photo' || !photo;
   refresh(600); wake();
 };
-const pickDesign = choice($('[data-choice=design]'), (v) => show(v as Design));
+const pickDesign = choice($('[data-choice=design]'), (v) => {
+  show(v as Design);
+  // on a phone the new field opens behind the button at the bottom: the page moves up by what is missing
+  if (v === 'invite') $('.friend').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+});
 choice($('[data-choice=verb]'), (v) => { verb = v; refresh(); });
 choice($('[data-choice=shape]'), (v) => { shape = v as Shape; view.dataset.shape = v; [big.width, big.height] = SIZES[shape]; refresh(); });
 

@@ -60,6 +60,11 @@ dd{color:#c9cace}
 .by{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;padding:22px var(--pad) 26px}
 .by p{max-width:34em;color:#c9cace}
 
+/* A low laptop screen: the shore and its two buttons stay on it */
+@media(min-width:821px) and (max-height:683px){.hero{min-height:max(540px,100svh - 64px)}.city{width:min(100%,138svh)}.copy{padding-top:clamp(20px,4.4vh,28px)}}
+/* A very large one: the city keeps its place under the title */
+@media(min-width:1760px) and (min-height:900px){.hero{min-height:min(calc(100svh - 64px),1240px)}.city{width:min(100%,160svh,2160px)}h1{font-size:clamp(116px,5.9vw,148px)}}
+
 /* Here the globe leaves little room beside the facts and the button */
 @media(min-width:821px) and (max-width:1300px){dl{gap:10px 24px}.copy :global(.act){column-gap:14px}}
 @media(min-width:821px) and (max-width:1020px){dl{flex-direction:column;gap:2px}dl div{display:flex;gap:.3em}dt{font-size:17px}dt::after{content:","}.copy :global(.act){flex-direction:column;align-items:flex-start;gap:8px}}

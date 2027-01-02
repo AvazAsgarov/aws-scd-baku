@@ -22,4 +22,6 @@ nav{display:flex;flex-wrap:wrap;gap:0 26px}
 a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
 .by{width:100%;color:#c9cace;font-size:15px;text-decoration:none}
 @media(hover:hover){.by:hover{text-decoration:underline}}
+/* four links do not fit in one row of a phone */
+@media(max-width:480px){nav{display:grid;grid-template-columns:auto auto;gap:0 40px}}
 </style>

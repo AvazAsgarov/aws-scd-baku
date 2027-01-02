@@ -54,12 +54,13 @@ The height also fell because sections were merged and removed.
 |---|---|
 | `scripts/globe.ts` | The globe and its pause button |
 | `scripts/flames.ts` | Fire and flag on the Flame Towers, and the word `baku` |
+| `scripts/crowd.ts` | The crowd in About: dots that walk from one shape to another |
 | `scripts/dots.ts` | A field of dots that shows a picture and changes into the next one |
 | `scripts/schedule.ts` | Chooses the dot picture for the session under the mouse, the keyboard focus or, on a phone, the scroll position. Keeps "My plan" in `localStorage` under `scd-plan` |
 | `scripts/card.ts` | The share card. Loaded when the visitor comes within 900px of it and stops scrolling |
 | `scripts/schedule-image.ts`, `scripts/calendar.ts` | The schedule as an image and as a calendar file. Loaded when their button is pressed |
 | `scripts/quiet.ts` | Tells when the page stands still, for work that would disturb scrolling |
-| `scripts/header.ts` | Marks the current section in the menu, and shows the main button in the header only while no other one is in view |
+| `scripts/header.ts` | Marks the current section in the menu, and shows the main button in the header only while no other one is in view. Measures the room of that button (`--by`), which the links take while it is away |
 | `scripts/travel.ts` | Jumps inside the page |
 | `scripts/insights.ts` | Vercel Web Analytics and Speed Insights, without cookies. Only in builds on Vercel |
 | In `Venue.astro` | Changes the route, enlarges the map on a phone, copies the address |
