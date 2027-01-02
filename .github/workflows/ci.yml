@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # The countdown of the README, which is not part of the site
+      - run: npx tsc -p api
       - run: npm run build
       - run: npm run check:site
 

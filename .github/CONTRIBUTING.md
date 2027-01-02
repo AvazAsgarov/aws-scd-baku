@@ -47,7 +47,7 @@ Start the branch name with `content/`, `design/`, `fix/`, `feature/` or `docs/`,
 - Only confirmed speakers, sponsors, numbers and dates, and only images we have permission to use.
 - Site text in `src/data/`, not inside components. Site text, code comments and documents in English.
 - No new packages without agreement in an issue.
-- Updated documents, if you changed something they describe.
+- Updated documents, if you changed something they describe. Facts about the event are in the [README](../README.md) too; the [content guide](../docs/CONTENT.md#when-something-new-arrives) lists every place.
 
 [DESIGN.md](../docs/DESIGN.md) has the rules for how the site looks, and [ARCHITECTURE.md](../docs/ARCHITECTURE.md) explains the code. If you work with an AI tool, point it at [AGENTS.md](../AGENTS.md) and read what it wrote before you send it. You answer for the result.
 
@@ -80,4 +80,4 @@ Keep what is needed from both sides and remove the `<<<<<<<` and `>>>>>>>` marke
 Two kinds of files should never be merged by hand:
 
 - **`package-lock.json`**: fix `package.json`, then run `git checkout origin/main -- package-lock.json` and `npm install`.
-- **Generated files** (`public/baki.svg`, `public/cover.jpg`, `public/map.svg`, `src/assets/map.json`): fix the script, then run `npm run assets` or `npm run map`.
+- **Generated files** (`public/baki.svg`, `public/cover.jpg`, `public/map.svg`, `src/assets/map.json`): fix the script, then run `npm run assets` or `npm run map`. The SVG files in `docs/images/` come from `node docs/images/make.mjs`.

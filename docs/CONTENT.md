@@ -10,6 +10,8 @@ Everything you need is in `src/data/`:
 | `text.ts` | All the wording, except the venue and the games |
 | `venue.ts` | The wording of the venue section |
 | `speakers.ts`, `sponsors.ts` | People and companies |
+| `schedule.ts` | Halls, sessions and times |
+| `share.ts` | The words of the share card and the schedule image |
 | `games.ts` | The words of the two games, and the numbers that decide how hard they are |
 
 The site is in English. When you edit these files:
@@ -18,7 +20,34 @@ The site is in English. When you edit these files:
 - Texts sit between single quotes (`'`). For an apostrophe inside a text, use `’`: `'You don’t have to study at Odlar Yurdu.'`. A plain `'` breaks the code.
 - Afterwards, look at the site with `npm run dev`, then run `npm run typecheck`, `npm run build` and `npm run check:site`.
 
-On this page: [date](#date), [registration](#registration), [contact address](#contact-address), [schedule](#schedule), [share card](#share-card), [new speaker](#new-speaker), [new sponsor](#new-sponsor), [questions](#questions), [number of students](#number-of-students), [venue and map](#venue-and-map), [link preview](#link-preview), [Google Search Console](#google-search-console)
+On this page: [when something new arrives](#when-something-new-arrives), [date](#date), [registration](#registration), [contact address](#contact-address), [schedule](#schedule), [share card](#share-card), [new speaker](#new-speaker), [new sponsor](#new-sponsor), [questions](#questions), [number of students](#number-of-students), [venue and map](#venue-and-map), [link preview](#link-preview), [Google Search Console](#google-search-console)
+
+## When something new arrives
+
+The site, the README and the repository page on GitHub all speak about the event. Go through the row from left to right, then run `npm run build`.
+
+| What arrived | Site, in `src/data/` | README | About on GitHub |
+| --- | --- | --- | --- |
+| **Exact day** | `date` in `event.ts`, and the [steps by hand](#date) | The row "When", the sentence under the buttons, the row "Date" in "Where we are", the button | "April 2027" becomes the day |
+| **Registration link** | [`registerUrl`](#registration) in `event.ts` | The button and its address, the sentence under the buttons, the row "Registration" | Add "Registration is open" |
+| **Speaker** | [`speakers.ts`](#new-speaker) | "Who speaks", the row "Speakers" | |
+| **Sponsor** | [`sponsors.ts`](#new-sponsor) | The strip of logos and its alt text, the sentence under it, the row "First sponsors" | |
+| **Final times** | [`schedule.ts`](#schedule), `DRAFT` to `false` | The table, the words "Draft times", the row "Schedule" | |
+| **Email address** | [`contactEmail`](#contact-address) in `event.ts` | The two links that say "on Instagram" | |
+| **The day is over** | The countdown says thank you by itself | The first lines, the sentence under the buttons, "Where we are" | Say that it took place |
+
+Three things to know about the README:
+
+- **The countdown needs no work.** It reads `src/data/event.ts` and changes with the next deploy. [How it works](DEPLOY.md#the-countdown-in-the-readme)
+- **The button, the strip of logos and the marks are drawn by a script.** It takes the words and logos from the same files as the site. Run it after a change and commit the pictures. The alt text and the address in `README.md` are changed by hand.
+
+  ```bash
+  node docs/images/make.mjs
+  ```
+
+- **"Where we are" is a table in `README.md`.** To move something on, change the mark and its alt text: `mark-next.svg` (Next), `mark-started.svg` (Started), `mark-settled.svg` (Settled). Then change the date under the table. Write only what is confirmed, and no percentages.
+
+The About text is under the gear icon beside **About** on the repository page. Only the owner of the repository can change it. Update [STATUS.md](STATUS.md) as well.
 
 ## Date
 
@@ -37,8 +66,9 @@ These change by themselves:
 
 These you change by hand:
 
-1. `last` in `src/data/text.ts` says "See you in April".
-2. `scripts/assets.mjs` has the date on the link preview. Change `'April 2027'`, then run `npm run assets`.
+1. The [README and the About text](#when-something-new-arrives).
+2. `last` in `src/data/text.ts` says "See you in April".
+3. `scripts/assets.mjs` has the date on the link preview. Change `'April 2027'`, then run `npm run assets`.
 
    ```js
    text('15 April 2027', 92, 402, 44, 700, HOT);
