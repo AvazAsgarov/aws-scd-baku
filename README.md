@@ -74,7 +74,7 @@ We list only people who have confirmed. Want to speak or show your project? [Wri
 
 ## How to get there
 
-<a href="https://aws-scd-oyu.vercel.app/#venue"><img src="docs/images/map.webp" width="100%" alt="Map with the walking route from exit 6 of Ganjlik metro station to Odlar Yurdu University"></a>
+<a href="https://aws-scd-oyu.vercel.app/#venue"><img src="docs/images/map.webp" width="100%" alt="Map with the walking route from exit 6 of Ganjlik metro station along Fatali Khan Khoyski Avenue and Koroglu Rahimov Street to Odlar Yurdu University, with the three steps beside it"></a>
 
 - **From Ganjlik, exit 6:** 1,030 m on foot, about 13 minutes
 - **From Nariman Narimanov, exit 1:** 1,410 m on foot, about 18 minutes
@@ -102,13 +102,20 @@ As of 2 January 2027. An orange dot is settled, a half one is started, an empty 
 
 One page about one day, drawn with dots and a line. It runs without a UI framework and without a map service. These are the parts we are proud of.
 
-<a href="https://aws-scd-oyu.vercel.app"><img src="docs/images/hero.webp" width="100%" alt="The opening screen: a globe of white dots rises behind the Baku skyline, orange lines run from Baku to AWS regions"></a>
+<a href="https://aws-scd-oyu.vercel.app">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.webp">
+    <img src="docs/images/demo.webp" width="100%" alt="Film of the site: a globe of white dots turns behind the Baku skyline, windows go dark in a game until a cloud lights them all, a crowd of dots walks into new shapes, the name Aysel appears on a card in dots, and a walking route draws itself on the map">
+  </picture>
+</a>
+
+[Watch it as a video, 60 frames a second](docs/images/demo.mp4)
 
 **A globe in one draw call.** 4,224 dots make the land, stored in 2.7 KB. WebGL turns them on the graphics card, and the same globe is drawn in 2D where WebGL is missing. → [`globe.ts`](src/scripts/globe.ts)
 
 <p>
-  <img src="docs/images/game.webp" width="400" alt="The game: lit and dark windows in the Baku skyline, the uptime in per cent above them">
-  <img src="docs/images/404.webp" width="400" alt="The page for a wrong address: a small cloud flies over buildings">
+  <img src="docs/images/game.webp" width="400" alt="The game: most windows of the Baku skyline are lit, five are dark in white frames, a smiling cloud floats above. Uptime 91.6%, 14 seconds left">
+  <img src="docs/images/404.webp" width="400" alt="The page for a wrong address, “This region does not exist”: a small cloud rides a wind from below towards two Baku buildings and a grumpy grey cloud, six buildings passed">
 </p>
 
 **Keep Baku online.** Every window of the city is a server and they keep going dark. Light them again for 20 seconds, catch the cloud, and you have understood auto scaling. → [`baku.ts`](src/scripts/games/baku.ts)
@@ -116,8 +123,8 @@ One page about one day, drawn with dots and a line. It runs without a UI framewo
 **A wrong address has a game too.** “This region does not exist”, so you fly a cloud over Baku in the wind instead. → [`wind.ts`](src/scripts/games/wind.ts)
 
 <p>
-  <img src="docs/images/card.webp" width="400" alt="The share card: a name in large dots on orange">
-  <img src="docs/images/schedule.webp" width="400" alt="The timetable of three halls, with a cloud drawn in dots beside it">
+  <img src="docs/images/card.webp" width="400" alt="The share card: the name Aysel is typed on the left and stands in large black and white dots on an orange card on the right">
+  <img src="docs/images/schedule.webp" width="400" alt="The timetable of three halls: two sessions of My plan are orange, a cloud with an arrow is drawn in dots beside them, with what you will learn below it">
 </p>
 
 **A card with your name on it.** Eight designs, as a post or a story, drawn on your own device. Your name and photo are never uploaded. → [`cards.ts`](src/lib/cards.ts)
@@ -136,13 +143,13 @@ There is one more thing: type the name of the host city while you are on the pag
 
 | | Version 2, Next.js | Version 3, Astro |
 | --- | --: | --: |
-| JavaScript at the first load, compressed | 177 KB | about 9 KB |
-| First load on a phone | 261 KB | 75 KB |
-| Height of the page on a desktop screen | 10,790 px | 6,039 px |
+| JavaScript at the first load, compressed | 177 KB | about 10 KB |
+| First load on a phone | 261 KB | 76 KB |
+| Height of the page on a desktop screen | 10,790 px | 8,725 px |
 
 On a simulated phone with slow 4G the first text is there after 0.96 seconds, and Lighthouse gives 98 of 100 for performance. Measured on local builds on 2 January 2027. [How we measured](docs/ARCHITECTURE.md#performance)
 
-Every pull request is checked. It fails if a page starts with more than 10 KB of JavaScript, has a broken link or lacks its security policy.
+Every pull request is checked. It fails if a page starts with more than 10.5 KB of compressed JavaScript, has a broken link or lacks its security policy.
 
 ## Run it
 

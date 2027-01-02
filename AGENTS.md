@@ -40,6 +40,7 @@ There is no linter and no unit tests.
 | `src/lib/` | Drawing code and its data |
 | `src/styles/global.css` | Tokens, base elements and the few shared classes |
 | `src/assets/map.json` | Walking routes, written by `npm run map` |
+| `api/` | The live countdown of the README, a function that runs on Vercel. See "The countdown in the README" in `docs/DEPLOY.md` |
 | `scripts/` | Generators and checks that run in Node |
 | `public/` | Fonts, logos, speaker photos (`spikerler/`), generated pictures |
 | `docs/` | Documents. `docs/images/` holds the README pictures, the site does not use them |

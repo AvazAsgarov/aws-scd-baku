@@ -22,6 +22,8 @@ src/components/        one file per section, with its styles and, if it needs on
       |
       v
 dist/                  plain HTML, CSS and small script files
+
+api/                   apart from the site: the countdown picture of the README, drawn on Vercel when somebody asks for it
 ```
 
 There is no database, API or CMS. A content change is a code change and a new deploy.
@@ -42,9 +44,9 @@ Version 2 used Next.js and React. The page has little state, and most of the Jav
 
 | | Version 2 | Version 3 |
 |---|---|---|
-| JavaScript at the first load, compressed | 177 KB | about 9 KB |
-| First load on a phone | 261 KB | 75 KB |
-| Height of the page on a desktop screen | 10,790 px | 6,039 px |
+| JavaScript at the first load, compressed | 177 KB | about 10 KB |
+| First load on a phone | 261 KB | 76 KB |
+| Height of the page on a desktop screen | 10,790 px | 8,725 px |
 
 The height also fell because sections were merged and removed.
 
