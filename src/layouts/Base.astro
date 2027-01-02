@@ -1,0 +1,88 @@
+---
+import '@/styles/global.css';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import { EVENT } from '@/data/event';
+import { LINKS, T, dateText } from '@/data/text';
+
+type Props = { title?: string; description?: string; /** Address for search engines. The 404 page has none */ path?: string };
+const { title, path } = Astro.props;
+
+const name = title ? `${title}, ${EVENT.name}` : T.title;
+const description = Astro.props.description ?? T.desc(dateText());
+const cover = `${EVENT.url}/cover.jpg`;
+
+const organizer = {
+  '@type': 'Organization',
+  '@id': `${EVENT.url}/#organizer`,
+  name: 'AWS Student Builder Group at OYU',
+  url: EVENT.luhive,
+  sameAs: [EVENT.instagram],
+};
+// Google takes an Event only with an exact day, so search engines get the site and the organiser until EVENT.date is set
+const data = path === '/' && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: EVENT.name, alternateName: EVENT.fullName, url: EVENT.url, inLanguage: 'en', publisher: { '@id': organizer['@id'] } },
+    organizer,
+    ...(EVENT.date ? [{
+      '@type': 'Event',
+      name: EVENT.fullName,
+      description,
+      startDate: EVENT.date,
+      endDate: EVENT.date,
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      eventStatus: 'https://schema.org/EventScheduled',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'AZN', url: LINKS.join, ...(EVENT.registerUrl && { availability: 'https://schema.org/InStock' }) },
+      image: [cover],
+      url: EVENT.url,
+      location: {
+        '@type': 'Place',
+        name: T.host,
+        address: { '@type': 'PostalAddress', streetAddress: T.address.split(',')[0], addressLocality: 'Baku', addressCountry: 'AZ' },
+      },
+      organizer: { '@id': organizer['@id'] },
+    }] : []),
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{name}</title>
+    <meta name="description" content={description}>
+    {path && <link rel="canonical" href={path === '/' ? EVENT.url : EVENT.url + path}>}
+    {EVENT.googleVerification && <meta name="google-site-verification" content={EVENT.googleVerification}>}
+    <meta name="theme-color" content="#131416">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/geologica-basic.woff2" as="font" type="font/woff2" crossorigin>
+    <meta property="og:title" content={name}>
+    <meta property="og:description" content={description}>
+    {path && <meta property="og:url" content={path === '/' ? EVENT.url : EVENT.url + path}>}
+    <meta property="og:site_name" content={EVENT.name}>
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content={cover}>
+    <meta property="og:image:width" content="2000">
+    <meta property="og:image:height" content="1050">
+    <meta property="og:image:alt" content={EVENT.fullName}>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={name}>
+    <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content={cover}>
+    <meta name="twitter:image:alt" content={EVENT.fullName}>
+    {data && <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />}
+  </head>
+  <body>
+    <a class="skip" href="#top">{T.skip}</a>
+    <Header />
+    <slot />
+    <Footer />
+    <script>import '@/scripts/travel';</script>
+    {/* Visitor and speed counts without cookies. Their scripts exist only on Vercel's servers */}
+    {import.meta.env.VERCEL && <script>import '@/scripts/insights';</script>}
+  </body>
+</html>

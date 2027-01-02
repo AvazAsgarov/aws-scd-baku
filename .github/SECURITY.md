@@ -6,4 +6,4 @@ Please do not open a public issue for a security problem. Report it through the 
 - how to repeat it
 - a link or screenshot, if you have one
 
-Only the latest version on `main` gets fixes. The site has no database and no login. A visitor's plan, name and photo stay in their own browser.
+Only the latest version on `main` gets fixes. The site is static files: it has no database, no login and no forms. Vercel counts visits without cookies.

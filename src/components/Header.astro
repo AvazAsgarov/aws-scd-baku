@@ -1,0 +1,60 @@
+---
+import { EVENT } from '@/data/event';
+import { LINKS, T } from '@/data/text';
+
+const t = T.nav;
+---
+<nav class="dark" aria-label={t.label} data-main={Astro.url.pathname === '/' ? 'seen' : undefined}>
+  <div class="place">
+    <a class="brand" href="/" translate="no">{EVENT.short}</a>
+    {/* On small screens the main button takes the place of the name while no other one is in view, see scripts/header.ts */}
+    <a class="btn hot quick" href={LINKS.join} target="_blank" rel="noopener">{T.join}</a>
+  </div>
+  {/* On small screens the links are a popover: the browser opens it, closes it on Escape or a tap outside, without JavaScript */}
+  <button type="button" popovertarget="menu"><span>{t.open}</span><span>{t.close}</span></button>
+  <div class="dark links" id="menu" popover>
+    {Object.entries(t.links).map(([id, name]) => <a href={`/#${id}`} class:list={{ js: id === 'card' }}>{name}</a>)}
+    <a class="btn hot" href={LINKS.join} target="_blank" rel="noopener">{T.join}</a>
+  </div>
+</nav>
+
+<script>import '@/scripts/header';</script>
+
+<style>
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:28px;height:64px;padding:0 var(--pad)}
+.place{display:grid;align-items:center;justify-items:start;margin-right:auto}
+.place>*{grid-area:1/1}
+.brand{display:flex;align-items:center;min-height:44px;font-weight:700;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.links{position:static;display:flex;align-items:center;gap:26px;width:auto;margin:0;padding:0;border:0;overflow:visible}
+.links a:not(.btn){padding:12px 0;font-size:16px;text-decoration:none;background:linear-gradient(var(--or-light),var(--or-light)) 0 calc(100% - 8px)/0 2px no-repeat;transition:background-size .3s var(--ease)}
+.links a[aria-current]{background-size:100% 2px}
+@media(hover:hover){.links a:not(.btn):hover{background-size:100% 2px}}
+nav .btn{min-height:44px;padding:6px 20px;font-size:16px;white-space:nowrap}
+.quick{display:none}
+button{display:none;min-height:44px;padding:0 0 0 16px;border:0;background:none;font-weight:600}
+button span:last-child,nav:has(:popover-open) span:first-child{display:none}
+nav:has(:popover-open) span:last-child{display:inline}
+@media(min-width:1001px) and (max-width:1200px){nav{gap:20px}.links{gap:18px}}
+/* One main button at a time. The one in the header leaves while another is in view, and the links move to the margin.
+   It waits a moment before it comes back, so that a button that flies past in a fast scroll changes nothing.
+   --by is the room of the button, [data-live] comes after the first frame: both from scripts/header.ts */
+@media(min-width:1001px) and (scripting:enabled){
+nav[data-live] .links a:not(.btn){transition:background-size .3s var(--ease),transform .45s .12s var(--ease)}
+nav[data-live] .links .btn{transition:background .2s,color .2s,transform .15s var(--ease),opacity .2s .3s,visibility 0s .3s}
+nav[data-main=seen] .links a:not(.btn){transform:translateX(var(--by,0))}
+nav[data-main=seen] .links .btn{opacity:0;visibility:hidden}
+nav[data-live][data-main=seen] .links .btn{transition:opacity .15s .06s,visibility 0s .21s}
+}
+@media(max-width:1000px){
+.brand,.quick{transition:background .2s,color .2s,opacity .2s .15s,transform .3s .15s var(--ease),visibility 0s .15s}
+.quick{display:inline-flex}
+nav[data-main=gone]:not(:has(:popover-open)) .brand,nav:not([data-main=gone]) .quick,nav:has(:popover-open) .quick{opacity:0;visibility:hidden;transition:opacity .15s .06s,transform .2s .06s,visibility 0s .21s}
+nav[data-main=gone]:not(:has(:popover-open)) .brand{transform:translateY(-10px)}
+nav:not([data-main=gone]) .quick,nav:has(:popover-open) .quick{transform:translateY(10px)}
+button{display:block}
+.links{position:fixed;inset:64px 0 auto;max-height:calc(100dvh - 64px);overflow:auto;flex-direction:column;align-items:stretch;gap:0;padding:4px var(--pad) 22px}
+.links:not(:popover-open){display:none}
+.links a:not(.btn){padding:14px 0;border-bottom:1px solid #ffffff33;font-size:20px;font-weight:500;background-position:0 100%}
+.links .btn{min-height:52px;margin-top:18px}
+}
+</style>

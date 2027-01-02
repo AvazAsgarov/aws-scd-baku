@@ -10,7 +10,7 @@
 
 <!-- Delete the lines that do not apply -->
 
-- [ ] `npm run typecheck` and `npm run build` pass
+- [ ] `npm run typecheck`, `npm run build` and `npm run check:site` pass
 - [ ] I looked at the page on a wide screen and at phone width
 - [ ] New names, logos, photos and dates are confirmed
 - [ ] The title says what changed in words a visitor would understand

@@ -8,10 +8,6 @@ updates:
     groups:
       packages:
         update-types: [minor, patch]
-    ignore:
-      # Changed by hand, together with the Node.js version
-      - dependency-name: '@types/node'
-        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /

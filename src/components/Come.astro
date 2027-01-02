@@ -1,0 +1,19 @@
+---
+import Countdown from './Countdown.astro';
+import Join from './Join.astro';
+import { T } from '@/data/text';
+---
+<section id="countdown">
+  <Countdown>
+    <p>{T.come.title}</p>
+    <Join />
+  </Countdown>
+</section>
+
+<style>
+section{background:var(--or-light);overflow:clip}
+p{margin-bottom:16px;font-size:clamp(20px,1.7vw,26px);font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+/* the orange button would disappear on orange */
+section :global(.btn){background:var(--ink);color:#fff}
+@media(hover:hover){section :global(.btn:hover){background:#fff;color:var(--ink)}}
+</style>

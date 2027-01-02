@@ -1,0 +1,27 @@
+---
+import Logos from './Logos.astro';
+import { EVENT } from '@/data/event';
+import { T } from '@/data/text';
+
+const out = { target: '_blank', rel: 'noopener' };
+---
+<footer class="dark">
+  <Logos />
+  <nav aria-label={T.foot.label}>
+    <a href="/rules">{T.rules.title}</a>
+    <a href={EVENT.luhive} {...out}>Luhive</a>
+    <a href={EVENT.instagram} {...out}>Instagram</a>
+    <a href="#top">{T.foot.top}</a>
+  </nav>
+  <a class="by" href={EVENT.repository} {...out}>{T.foot.by}</a>
+</footer>
+
+<style>
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;padding:28px var(--pad) 20px;border-top:1px solid #ffffff33}
+nav{display:flex;flex-wrap:wrap;gap:0 26px}
+a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.by{width:100%;color:#c9cace;font-size:15px;text-decoration:none}
+@media(hover:hover){.by:hover{text-decoration:underline}}
+/* four links do not fit in one row of a phone */
+@media(max-width:480px){nav{display:grid;grid-template-columns:auto auto;gap:0 40px}}
+</style>

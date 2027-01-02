@@ -1,0 +1,123 @@
+{
+ "w": 2540,
+ "h": 1612,
+ "door": [
+  1061,
+  1024
+ ],
+ "foot": [
+  1036,
+  1087
+ ],
+ "coords": [
+  40.397794,
+  49.858031
+ ],
+ "venue": "M1001 1046l38-42l44 40l-38 43l-14-13l26-29l-17-15l-25 28l-14-12z",
+ "routes": {
+  "ganjlik": {
+   "metres": 1030,
+   "minutes": 13,
+   "d": "M607 719l2 6l88-27l15 2l10-2l1-11l15-19l80-22l35-3l38-6l88-25l18-2l24 1l15 5l11 7l9 9l12 22l86 289l-8 4l-3 4l-3 10l2 4l-62 47l-3 3v3l2 4l-18 2",
+   "start": [
+    607,
+    719
+   ],
+   "box": [
+    607,
+    610,
+    1154,
+    1087
+   ],
+   "steps": [
+    {
+     "end": 480,
+     "metres": 550
+    },
+    {
+     "end": 818,
+     "metres": 340
+    },
+    {
+     "end": 955,
+     "metres": 140
+    }
+   ]
+  },
+  "narimanov": {
+   "metres": 1410,
+   "minutes": 18,
+   "d": "M2045 549l-32 22l-106 113l-130 143l-20-21l-18 19l-1-3l-63-61l-157-146l-8-6l-55 62l-35 35l-168 188l-29 27l-15 8l-45 14l3 9l-18 5l-3-9l-5 11l2 6l-62 47l-3 3v3l2 4l-18 2",
+   "start": [
+    2045,
+    549
+   ],
+   "box": [
+    1001,
+    549,
+    2045,
+    1087
+   ],
+   "steps": [
+    {
+     "end": 387,
+     "metres": 390
+    },
+    {
+     "end": 757,
+     "metres": 370
+    },
+    {
+     "end": 1245,
+     "metres": 490
+    },
+    {
+     "end": 1409,
+     "metres": 160
+    }
+   ]
+  }
+ },
+ "streets": [
+  {
+   "name": "Koroglu Rahimov St",
+   "for": "both",
+   "side": -1,
+   "x": 1095,
+   "y": 713,
+   "turn": 73
+  },
+  {
+   "name": "Fatali Khan Khoyski Ave",
+   "for": "ganjlik",
+   "side": -1,
+   "x": 773,
+   "y": 650,
+   "turn": -16
+  },
+  {
+   "name": "Ashig Ali St",
+   "for": "narimanov",
+   "side": -1.2,
+   "x": 1368,
+   "y": 764,
+   "turn": -48
+  },
+  {
+   "name": "Hasanoghlu St",
+   "for": "narimanov",
+   "side": -1,
+   "x": 1630,
+   "y": 707,
+   "turn": 43
+  },
+  {
+   "name": "Tabriz St",
+   "for": "narimanov",
+   "side": 1.5,
+   "x": 1892,
+   "y": 688,
+   "turn": -47
+  }
+ ]
+}

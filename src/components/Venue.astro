@@ -1,0 +1,250 @@
+---
+import map from '@/assets/map.json';
+import { VENUE as t } from '@/data/venue';
+
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+const at = ([x, y]: number[]) => `left:${pct(x, map.w)};top:${pct(y, map.h)}`;
+type Id = keyof typeof map.routes;
+const n = (v: number) => +v.toFixed(4);
+// What the map has to show for each route: the middle and the size of its box, as parts of the drawing
+const view = (id: Id) => {
+  const [l, top, r, b] = map.routes[id].box;
+  return `--x:${n((l + r) / 2 / map.w)};--y:${n((top + b) / 2 / map.h)};--bw:${n((r - l) / map.w)};--bh:${n((b - top) / map.h)}`;
+};
+/** A box inside the drawing: where it is, and the same box for the svg in it */
+const box = ([l, top, r, b]: number[], pad: number) => {
+  const [x, y, w, h] = [l - pad, top - pad, r - l + 2 * pad, b - top + 2 * pad];
+  return { style: `${at([x, y])};width:${pct(w, map.w)};height:${pct(h, map.h)}`, viewBox: `${x} ${y} ${w} ${h}`, x, y, w, h };
+};
+const first = t.stations[0].id;
+// The map is a set of finished pictures, "plates": one for each route and one for the larger map on a phone.
+// Changing the route moves plates and never redraws them, see scripts/venue.ts.
+const plates: { id: string; routes: Id[]; style?: string }[] = [
+  ...t.stations.map(({ id }) => ({ id, routes: [id], style: view(id) })),
+  { id: 'large', routes: t.stations.map(({ id }) => id) },
+];
+const [dx, dy] = map.foot;
+const house = box([dx - 45, dy - 86, dx + 45, dy], 12);
+---
+<section class="venue" id="venue" data-first={first} data-door={map.door.join(' ')}>
+  <div class="text">
+    <h2>{t.title}</h2>
+    <address><span>{t.host}</span><br /><span>{t.address}</span></address>
+    <button class="btn line copy" type="button" data-done={t.copied} data-failed={t.copyFailed}>{t.copy}</button>
+    <p class="sr" role="status" data-say></p>
+  </div>
+
+  {/* The map is between the choice of the station and the steps, so that on a phone a press on a step is seen on it */}
+  <div class="walk">
+    <h3 id="walk-from">{t.from}</h3>
+    <div class="from" role="group" aria-labelledby="walk-from">
+      {t.stations.map((s) => <button type="button" data-to={s.id} aria-pressed={s.id === first ? 'true' : 'false'}>{s.name}</button>)}
+    </div>
+  </div>
+
+  <div class="map">
+    <div class="view">
+      <div class="stage">
+        {plates.map((p) => (
+          <div class:list={['plate', p.id, { on: p.id === first }]} data-plate={p.id} style={p.style}>
+            <div class="sheet">
+              <img src="/map.svg" alt={t.alt} aria-hidden={p.id === first ? 'false' : 'true'} width={map.w} height={map.h} loading="lazy" decoding="async" />
+              <svg class="house" aria-hidden="true" style={house.style} viewBox={house.viewBox}><path d={map.venue} /></svg>
+              <svg class="house unlit" aria-hidden="true" style={house.style} viewBox={house.viewBox}><path d={map.venue} /></svg>
+              {p.routes.map((id) => {
+                const b = box(map.routes[id].box, 40), d = map.routes[id].d, mask = `m-${p.id}-${id}`;
+                return (
+                  <div class:list={['route', { on: id === first || p.routes.length === 1 }]} data-route={id} data-box={[b.x, b.y, b.w, b.h].join(' ')} data-ends={map.routes[id].steps.map((s) => s.end).join(' ')} data-metres={map.routes[id].metres} style={b.style}>
+                    <svg class="done" aria-hidden="true" viewBox={b.viewBox}>
+                      <mask id={mask} maskUnits="userSpaceOnUse" x={b.x} y={b.y} width={b.w} height={b.h}><path class="draw" d={d} pathLength="1" stroke="#fff" /></mask>
+                      <path class="draw edge" d={d} pathLength="1" />
+                      <path class="draw band-line" d={d} pathLength="1" />
+                      <path class="dots" d={d} mask={`url(#${mask})`} />
+                      <g class="stands" style={`offset-path:path("${d}")`}><use href="#walker" class="one" /></g>
+                    </svg>
+                    <canvas width="0" height="0"></canvas>
+                    <div class="walks" role="slider" tabindex={p.id === first ? 0 : -1} aria-label={t.walker} aria-hidden={p.id === first ? 'false' : 'true'} aria-valuemin="0" aria-valuemax={map.routes[id].metres} aria-valuenow={map.routes[id].metres}>
+                      <svg viewBox="-16 -16 32 32" aria-hidden="true"><use href="#walker" /></svg>
+                      <b class="tip" data-left={t.left}></b>
+                    </div>
+                  </div>
+                );
+              })}
+              {map.streets.filter((s) => s.for === 'both' || p.routes.includes(s.for as Id)).map((s) => <span class="street" aria-hidden="true" style={`${at([s.x, s.y])};--turn:${s.turn}deg;--side:${s.side}`}><b>{s.name}</b></span>)}
+              {t.stations.filter((s) => p.routes.includes(s.id)).map((s) => <span class="metro" aria-hidden="true" data-pin={s.id} style={at(map.routes[s.id].start)}><b>{s.pin}</b></span>)}
+              <span class="uni" aria-hidden="true" style={at(map.foot)}><b>{t.host}</b></span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <svg class="defs" aria-hidden="true"><symbol id="walker" overflow="visible"><circle r="14" /><path d="M0-8.4a3.3 3.3 0 1 1 0 6.6a3.3 3.3 0 0 1 0-6.6zM-5.6 7.4v-1.6a5.6 5.6 0 0 1 11.2 0v1.6z" /></symbol></svg>
+    <button class="size" type="button" data-other={t.smaller}>{t.larger}</button>
+    <small><a href={t.creditUrl} target="_blank" rel="noopener">{t.credit}</a></small>
+  </div>
+
+  <div class="way">
+    <div class="ways" aria-live="polite">
+      {t.stations.map((s) => <div data-way={s.id} hidden={s.id !== first}>
+        <p class="long">{s.walk}</p>
+        <ol>{s.steps.map((text, i) => <li><button type="button" data-step={i} aria-pressed="false"><span>{text}</span><small>{map.routes[s.id].steps[i].metres} m</small></button></li>)}</ol>
+      </div>)}
+    </div>
+    <p class="hint">{t.hint}</p>
+  </div>
+
+  <div class="more">
+    <p>{t.halls}</p>
+    <a href={t.googleUrl} target="_blank" rel="noopener">{t.google}</a>
+  </div>
+</section>
+
+<style>
+/* Text and routes on the left, the map on the right down to the edge. On a phone: address, routes, map, links */
+.venue{position:relative;display:grid;grid-template:auto auto auto 1fr/minmax(0,5fr) minmax(0,8fr);min-height:clamp(560px,50vw,760px);background:var(--grey);overflow:clip}
+.text,.walk,.way,.more{grid-column:1;padding:0 32px 0 var(--pad)}
+.text{padding-top:clamp(56px,6vw,96px)}
+.more{padding-bottom:clamp(48px,5vw,80px)}
+.map{grid-area:1/2/-1/3;position:relative}
+address{margin:22px 0 20px;font-style:normal;font-weight:600;font-size:clamp(18px,1.5vw,22px);line-height:1.4}
+.copy{min-width:174px}
+.walk{margin-top:36px}
+h3{margin:0 0 12px;font-size:17px;font-weight:600}
+.long{margin:20px 0 6px;font-weight:600;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.more p{max-width:28em}
+.hint{margin-top:12px;font-size:15px}
+/* One row for each step. Its dot is the walker's: it lights up while the walker is on that part of the way */
+li{border-top:1px solid var(--line)}
+li:last-child{border-bottom:1px solid var(--line)}
+li button{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;width:100%;min-height:46px;padding:8px 8px 8px 4px;border:0;border-radius:4px;background:none;text-align:left;line-height:1.35}
+li button::before{content:"";width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)}
+li .here::before{background:var(--or-light)}
+@media(hover:hover){li button[aria-pressed=false]:hover{background:#1314160f}}
+li [aria-pressed=true]{background:var(--or-light)}
+li [aria-pressed=true]::before{background:var(--ink)}
+li small{font-size:15px;font-variant-numeric:tabular-nums}
+.from{display:flex;flex-wrap:wrap;gap:8px}
+.from button{min-height:48px;padding:8px 18px;border:0;border-radius:6px;background:none;box-shadow:inset 0 0 0 2px var(--ink);font-weight:500;transition:background .2s,color .2s}
+@media(hover:hover){.from button:hover{background:#1314161a}}
+.from button[aria-pressed=true]{background:var(--ink);color:#fff}
+/* Both descriptions take the same place, so that nothing below moves when the station changes */
+.ways{display:grid}
+.ways>div{grid-area:1/1}
+.ways>[hidden]{display:block;visibility:hidden}
+.more{margin-top:18px}
+.more a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;text-underline-offset:4px}
+@media (scripting:none){.copy,.from,.size,.hint{display:none!important}li button{pointer-events:none}}
+
+/* The camera. The sheet is as wide as the route needs, but never so small that an edge of the drawing shows.
+   --l --r --t --b: free space around the route in px, for the labels. 1.5757 is the drawing's w / h. */
+.view{--l:150px;--r:120px;--t:90px;--b:100px;container-type:size;position:absolute;inset:0;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none}
+.stage,.plate{position:absolute;inset:0}
+.plate{overflow:hidden;background:var(--grey);transform-origin:0 0}
+/* The plates never change places. The one on top is see-through when its route is not chosen */
+.plate:not(.on){pointer-events:none}
+.plate.narimanov:not(.on){opacity:.001} /* not 0: at 0 the browser puts off painting it until the press */
+.large .plate.large{pointer-events:auto}
+/* Safari keeps a layer at 0 painted, and saves the work of blending it in each frame */
+@supports (hanging-punctuation:first){.venue:not(.moving) .plate:not(.on){opacity:0}.large .plate.large{opacity:1!important}
+/* It also blends a canvas with nothing on it, so the one for the route is there only while it is used */
+.plate:not(.play) canvas:not(:has(+.walks.led)){display:none}}
+.near .plate{will-change:transform,opacity}
+.near .done,.near .unlit{will-change:opacity}
+.near .walks{will-change:transform}
+.large .plate:not(.large),.plate.large{display:none}
+.sheet{--mx:calc(50cqw + (var(--l) - var(--r))/2);--my:calc(50cqh + (var(--t) - var(--b))/2);
+--wide:max(min((100cqw - var(--l) - var(--r))/var(--bw),(100cqh - var(--t) - var(--b))/var(--bh)*1.5757),var(--mx)/var(--x),(100cqw - var(--mx))/(1 - var(--x)),var(--my)/var(--y)*1.5757,(100cqh - var(--my))/(1 - var(--y))*1.5757);
+position:absolute;left:calc(var(--mx) - var(--wide)*var(--x));top:calc(var(--my) - var(--wide)*var(--y)/1.5757);width:var(--wide);aspect-ratio:2540/1612}
+.sheet img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.sheet svg,.route,canvas,.walks{position:absolute;display:block}
+.done,canvas{inset:0;width:100%;height:100%}
+.defs{position:absolute;width:0;height:0}
+/* The streets start softly beside the text instead of at a straight cut. A plain cover: a mask would be worked out again in every frame */
+@media(min-width:821px){.map::before{content:"";position:absolute;z-index:2;inset:0 auto 0 0;width:clamp(70px,9vw,150px);background:linear-gradient(to right,var(--grey),#e8e8e400);pointer-events:none}}
+
+/* Here the column of the map is narrow and high. The route may make the drawing smaller than the column, so its edges
+   are soft. The image is under everything else on the sheet, the soft edge right above it */
+@media(min-width:821px) and (max-width:1365px){
+.view{--l:134px;--r:48px}
+.sheet{z-index:0;--wide:max(min((100cqw - var(--l) - var(--r))/var(--bw),(100cqh - var(--t) - var(--b))/var(--bh)*1.5757),(100cqw - var(--mx))/(1 - var(--x)))}
+.sheet img{z-index:-2}
+.sheet::before{content:"";position:absolute;z-index:-1;inset:-1px;box-shadow:inset 0 0 50px 30px var(--grey)}
+}
+
+/* The route: an ink ribbon with a row of dots. --k is about the number of metres in one pixel */
+.sheet{--k:1.1;--stop:.974;--shift:-50%;--one:1}
+.narimanov .sheet{--k:1.6;--stop:.968;--shift:-14%}
+.sheet path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.house{overflow:visible}
+.sheet .house path{fill:#f04e00;stroke:#fff;stroke-width:calc(var(--k)*6px);paint-order:stroke}
+.sheet .unlit path{fill:var(--ink)}
+.unlit{opacity:0}
+/* With JavaScript the walker is a handle: 44px to touch, and a label while it is moved */
+.walks{z-index:2;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;cursor:grab;touch-action:none;visibility:hidden}
+.walks:active{cursor:grabbing}
+.live .walks{visibility:inherit}
+.live .stands{display:none}
+.sheet .walks svg{left:50%;top:50%;width:calc(var(--w)*1px);height:calc(var(--w)*1px);translate:-50% -50%;overflow:visible}
+.sheet .tip{left:50%;bottom:44px;width:112px;margin-left:-56px;border-radius:4px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;line-height:30px;text-align:center;font-variant-numeric:tabular-nums;contain:strict;height:30px;opacity:0;transition:opacity .15s;pointer-events:none}
+.walks.led .tip{opacity:1}
+.route:not(.on){display:none}
+.draw{stroke-dasharray:1 1;stroke-dashoffset:calc(1px - var(--stop)*1px);stroke-width:calc(var(--k)*10px)}
+.edge{stroke:#fff;stroke-width:calc(var(--k)*15px)}
+.band-line{stroke:var(--ink)}
+.dots{stroke:var(--or-light);stroke-width:calc(var(--k)*4.6px);stroke-dasharray:0 calc(var(--k)*10px)}
+/* The walker stops in the forecourt, so that the building stays in sight */
+.stands{offset-distance:calc(var(--stop)*100%);offset-rotate:0deg}
+.one{transform:scale(calc(var(--k)*var(--one)))}
+#walker circle{fill:var(--or-light);stroke:var(--ink);stroke-width:3}
+#walker path{fill:var(--ink)}
+
+/* Labels are text, so they stay sharp and keep their size at every width */
+.sheet span{position:absolute;width:0;height:0}
+.sheet b{position:absolute;white-space:nowrap;line-height:1.3}
+.street b{translate:-50% -50%;transform:rotate(var(--turn)) translateY(calc(var(--side)*19px));font-size:15px;font-weight:500;text-shadow:0 0 3px var(--grey),0 0 3px var(--grey),0 0 3px var(--grey),0 0 3px var(--grey)}
+.metro b{padding:4px 10px;border-radius:4px;background:#fff;font-size:15px;font-weight:600}
+.metro::before{content:"M";position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px #fff;color:#fff;font-size:15px;font-weight:700;line-height:30px;text-align:center}
+[data-pin=ganjlik] b{left:-15px;top:24px}
+[data-pin=narimanov] b{right:-15px;bottom:24px}
+.uni b{top:10px;translate:var(--shift) 0;padding:7px 13px;border-radius:4px;background:var(--ink);color:#fff;font-size:17px;font-weight:600}
+.map small{position:absolute;right:0;bottom:0;font-size:13px;text-shadow:0 0 3px var(--grey),0 0 3px var(--grey),0 0 3px var(--grey)}
+.map small a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-underline-offset:3px}
+.size{display:none}
+
+/* Once: the ribbon grows, the walker goes with it, and the building lights up when they arrive. Until then the
+   finished route is hidden and the building is dark */
+.wait .done,.play .route.on .done{opacity:0}
+.wait .unlit,.play .unlit{opacity:1}
+
+/* the map is a picture, its colours carry the meaning */
+@media(forced-colors:active){.view{forced-color-adjust:none}}
+@media(min-width:1600px){
+.sheet{--k:.9}
+.narimanov .sheet{--k:1.2}
+}
+@media(max-width:820px){
+.sheet{--k:1.6;--stop:.965}
+.venue{display:block;min-height:0}
+.text,.walk,.way,.more{padding-right:var(--pad)}
+.walk{margin-top:30px}
+.map{height:clamp(350px,54svh,420px);margin-top:20px}
+.view{--l:90px;--r:90px;--t:56px;--b:112px}
+.more{padding-bottom:48px}
+.size{position:absolute;left:var(--pad);bottom:12px;display:block;min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:var(--ink);color:#fff;font-size:15px;font-weight:600}
+.large .map{height:min(78svh,720px)}
+.large .view{overflow:auto}
+/* The larger map is cut to the streets around both routes: 1700 by 1000 of the 2540 by 1612 metres */
+.large .stage{position:relative;width:1340px;height:788px}
+.venue.large .plate.large{display:block}
+.plate.large .sheet{left:-378px;top:-339px;width:2000px}
+}
+@media(max-width:560px){
+.view{--l:38px;--r:44px;--t:60px;--b:112px}
+.sheet{--k:2.1;--stop:.95;--shift:-76%;--one:.85}
+.sheet .house path{stroke-width:calc(var(--k)*3px)}
+.narimanov .sheet{--k:3;--stop:.935;--shift:-14%}
+.sheet .street b{font-size:13px;transform:rotate(var(--turn)) translateY(calc(var(--side)*15px))}
+.sheet .uni b{font-size:15px}
+.plate.large .sheet{--k:1.3;--stop:.97;--shift:-50%}
+}
+</style>

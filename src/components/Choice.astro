@@ -1,0 +1,11 @@
+---
+// A group of buttons where one is pressed, see scripts/choice.ts
+type Props = { name: string; label: string; list: Record<string, string>; on: string; /** The label is above the buttons, not only for screen readers */ shown?: boolean };
+const { name, label, list, on, shown } = Astro.props;
+---
+{shown && <span aria-hidden="true">{label}</span>}
+<div class="seg" role="group" aria-label={label} data-choice={name}>
+  {Object.entries(list).map(([value, text]) => <button type="button" value={value} aria-pressed={value === on ? 'true' : 'false'}>{text}</button>)}
+</div>
+
+<style>button[aria-pressed=true]{box-shadow:none}</style>

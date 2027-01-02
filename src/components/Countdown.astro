@@ -1,0 +1,53 @@
+---
+// The days until the event stand in a line: today in front, the event at the far end. At midnight in Baku the first
+// one leaves and the end comes closer. Every second a push runs down the line and reaches today.
+// The numbers are known only in the browser: without JavaScript there is one plain sentence.
+import { EVENT, TARGET } from '@/data/event';
+import { T, dateText } from '@/data/text';
+
+const t = T.count, day = dateText();
+const words = { hero: t.hero, one: t.day[0], many: t.day[1], end: t.end, now: t.now, nowNote: t.nowNote, over: t.over, overNote: t.overNote.replace('#', day) };
+---
+<div class="count" data-target={TARGET} data-month={EVENT.date ? undefined : ''} data-words={JSON.stringify(words)}>
+  <canvas class="js" aria-hidden="true"></canvas>
+  <div class="say">
+    <h2><span class="js"><span class="sr" data-c="n"></span><span data-c="words">{t.day[1]}</span></span><noscript>{t.plain.replace('#', day)}</noscript></h2>
+    <p data-c="note">{t.note.replace('#', day)}</p>
+  </div>
+  <div class="join"><slot /></div>
+  <div class="next js" data-c="next">
+    <p aria-hidden="true">{t.clock}</p>
+    <b aria-hidden="true" data-c="clock">00:00:00</b>
+    <button type="button" data-c="run">{t.run}</button>
+  </div>
+</div>
+
+<style>
+.count{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:0 clamp(28px,5vw,80px);padding:0 var(--pad) clamp(40px,4vw,64px)}
+/* from edge to edge: the line starts at the margin and goes out to the other one */
+canvas{display:block;cursor:pointer;grid-column:1/-1;width:calc(100% + 2*var(--pad));height:clamp(260px,37vw,min(620px,64svh));margin:0 calc(var(--pad)*-1) clamp(20px,2vw,32px)}
+[hidden]{display:none!important}
+.say p{max-width:27em;margin-top:clamp(10px,1vw,16px);text-wrap:balance}
+/* the clock is a detail: the days and the button come first */
+.next p{max-width:17em;font-size:15px;line-height:1.35;text-wrap:balance}
+b{display:block;margin-top:4px;font-size:clamp(22px,1.7vw,26px);font-weight:600;letter-spacing:-.025em;line-height:1.2;font-variant-numeric:tabular-nums}
+button{min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media(hover:hover){button:hover{text-decoration-color:#fff}}
+/* nothing left to count: the day itself stands here */
+.count:global(.still) canvas:not([hidden]){height:min(30vw,52svh);cursor:auto}
+.count:global(.still){padding-top:clamp(36px,4vw,56px)}
+.count:global(.still):has(canvas[hidden]){padding-top:clamp(48px,5vw,84px)}
+@media(scripting:none){.count{padding-top:clamp(48px,5vw,84px)}}
+@media(prefers-reduced-motion:reduce){button{display:none}}
+@media(max-width:1100px){
+.count{grid-template-columns:1fr 1fr;row-gap:28px}
+canvas{height:clamp(260px,52vw,min(520px,54svh));margin-bottom:0}
+.say{grid-column:1/-1}
+}
+@media(max-width:600px){
+.count{display:block}
+canvas{height:84vw;margin-bottom:18px}
+.join{margin-top:24px}
+.next{margin-top:28px}
+}
+</style>

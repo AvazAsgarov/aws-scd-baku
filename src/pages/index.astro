@@ -1,0 +1,38 @@
+---
+import About from '@/components/About.astro';
+import Come from '@/components/Come.astro';
+import Faq from '@/components/Faq.astro';
+import Game from '@/components/Game.astro';
+import Hero from '@/components/Hero.astro';
+import Last from '@/components/Last.astro';
+import Schedule from '@/components/Schedule.astro';
+import Share from '@/components/Share.astro';
+import Speakers from '@/components/Speakers.astro';
+import Sponsors from '@/components/Sponsors.astro';
+import Venue from '@/components/Venue.astro';
+import Base from '@/layouts/Base.astro';
+---
+<Base path="/">
+  {/* A visit that starts at the top: the sections below the first ones are laid out later, one by one (scripts/home.ts).
+      Otherwise a phone works out the whole page before it shows the first line, and again when the font arrives.
+      It also keeps the presses that come before the code, `answer` in scripts/home.ts does them, and a form must not leave the page meanwhile */}
+  <script is:inline>if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') document.documentElement.classList.add('fresh');taps=new Set;addEventListener('click',e=>{(e=e.target.closest?.('button:not([popovertarget])'))&&taps.add(e)},true);addEventListener('submit',e=>e.preventDefault())</script>
+  <main id="top">
+    <Hero><Game /></Hero>
+    <About />
+    <Schedule />
+    <Come />
+    <Speakers />
+    <Sponsors />
+    <Venue />
+    <Faq />
+    <Share />
+    <Last />
+  </main>
+</Base>
+
+<script>import '@/scripts/home';</script>
+
+<style is:global>
+.fresh main>:nth-child(n+3),.fresh footer{content-visibility:auto;contain-intrinsic-size:auto 900px}
+</style>

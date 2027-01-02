@@ -9,6 +9,7 @@ permissions:
   contents: read
 
 jobs:
+  # Branch protection on main requires a check with this name
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -16,8 +17,35 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # The version in "engines"
+          node-version-file: package.json
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # The countdown of the README, which is not part of the site
+      - run: npx tsc -p api
       - run: npm run build
+      - run: npm run check:site
+
+  # The same pages in Firefox and in WebKit, the engine of Safari
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Only this job needs Playwright, so it is not in package.json
+      - run: npm install --no-save playwright@1.66.1
+      - run: npx playwright install --with-deps firefox webkit
+      - run: node scripts/browsers.mjs shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          retention-days: 7
