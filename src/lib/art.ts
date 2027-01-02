@@ -1,6 +1,7 @@
 // What the pictures for visitors share (lib/cards.ts and lib/poster.ts): fonts, logos, the skyline and text helpers.
 // Loaded with them, never with the page.
-import { FONT, setFont, write } from './raster';
+import { pause } from '@/scripts/quiet';
+import { FONT, send, setFont, write } from './raster';
 import { BOX } from './skyline.js';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -22,9 +23,10 @@ export function put(c: Ctx, text: string, x: number, y: number, size: number, we
 
 async function image(src: string) { const i = new Image(); i.src = src; await i.decode(); return i; }
 /** Draws a picture once at its final size, so that using it again costs nothing */
-function keep(img: HTMLImageElement, w: number) {
+async function keep(img: HTMLImageElement, w: number) {
+  await pause();
   const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round((w * img.height) / img.width);
-  cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height);
+  cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height); send(cv);
   return cv;
 }
 export type Logos = { white: HTMLCanvasElement[]; ink: HTMLCanvasElement[] };

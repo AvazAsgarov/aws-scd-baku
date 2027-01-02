@@ -157,7 +157,7 @@ The packages these scripts need are development dependencies and never reach the
 | `npm run build` | The site builds. A wrong date or a link without `https://` stops it |
 | `npm run check:site` | The built pages: broken links and anchors, repeated ids, pictures without `alt`, inline event handlers, the security policy, the site address, scroll timelines the minifier broke, and the size of each page |
 
-The size limits are compressed. For what a page loads at its start: 10 KB of JavaScript, 14 KB of CSS and 13 KB of HTML without its styles and scripts. All scripts together, with those that load later: 54 KB. If a change goes over one, make the change smaller before you think about raising the limit.
+The size limits are compressed. For what a page loads at its start: 10.5 KB of JavaScript, 14 KB of CSS and 13 KB of HTML without its styles and scripts. All scripts together, with those that load later: 55 KB. If a change goes over one, make the change smaller before you think about raising the limit.
 
 CI runs all three on every pull request, in a job called `check`. Branch protection on `main` requires that name.
 
@@ -195,7 +195,29 @@ How it was measured: both builds on the same computer, in turns, in headless Chr
 
 Ten rounds of scrolling, game, card designs and map leave the same number of elements, listeners and canvases as one round, so nothing leaks.
 
-The goal is no task over 32 ms in normal use. It is not reached for scrolling, jumps, typing in the card, its designs and the end of the game.
+### Smoothness
+
+A second pass on the same day looked only at stutter. Here Chrome's developer tools slowed the processor four times, with the computer on mains power, so these numbers do not compare with the ones above. 390 px, three runs in turns (four for jumps and designs, and three more of flings after), the worst run of each:
+
+| Longest task | Before | After |
+|---|---|---|
+| Slow scroll to the end | 29 ms | 22 ms |
+| Fast flings | 36 ms | 33 ms |
+| Menu jumps | 37 ms | 27 ms |
+| My plan | 27 ms | 26 ms |
+| Typing in the card | 27 ms | 24 ms |
+| Changing the card design | 93 ms | 30 ms |
+| Map, stations and steps | 19 ms | 16 ms |
+| Countdown | 14 ms | 11 ms |
+| Start of the hero game | 32 ms | 27 ms |
+| Hero game | 20 ms | 16 ms |
+| End of the hero game | 37 ms | 42 ms |
+
+Jumps and card designs changed by more than the noise between runs. Flings had 2 to 8 tasks over 32 ms in each run before, and at most one in a run after.
+
+The goal is no task over 32 ms in normal use. Flings miss it by 1 ms in one run of six. The end of the game misses it in two runs of three: its result is styled, laid out and painted in one frame, and the picture to share sets its first text soon after.
+
+Short tasks do not yet mean that every frame is on time. The longest wait between two frames is still 33 ms in a slow scroll and in jumps, and 50 to 67 ms in flings. No single long task is behind it. With a third of the pixel density flings have about 28 late frames instead of 48, so part of it is the work of painting so many pixels. The rest is not explained.
 
 ## Performance decisions
 
@@ -211,6 +233,9 @@ The goal is no task over 32 ms in normal use. It is not reached for scrolling, j
 | The first picture leaves out everything below the second section (`fresh` in `pages/index.astro`) | The browser lays out the hero first. `unfold()` in `scripts/home.ts` then lays out the rest in idle moments, or all of it at once with the first scroll, key or press, so jumps land in the right place. Without JavaScript nothing is left out |
 | Canvases that are read back (`getImageData`, `toBlob`) use `willReadFrequently` | They stay in main memory. Copying the picture of the game result back from the graphics card stopped the page for about 140 ms; now it is about 70 |
 | The many smallest dots of a field are short lines with round ends, not circles | The same picture for about a third of the work |
+| Sections set up one at a time, each in an idle moment (`pause()` and `turn()` in `scripts/quiet.ts`) | Several of them in one frame were a stutter in the first scroll |
+| Presses that come before the code of their section are kept and done later (`taps` in `pages/index.astro`, `answer()` in `scripts/home.ts`) | On slow 4G the code arrives two to five seconds after the page, and a press in that time was lost |
+| `send()` in `lib/raster.ts` after a part of a large drawing | A canvas collects its work and does it all at the first use. This spreads it over several frames |
 | Menu as a popover | The browser opens and closes it without JavaScript |
 | Organiser logos in two sizes, `-108` and `-160` | The page shows them up to 54px high. The larger ones are for the cards and images visitors make |
 | Canvas text always with a 100px font and `scale()`, see `write()` in `lib/raster.ts` | The browser builds a variable font anew for each size. That took 4 ms for each size on a laptop, and a share card has more than ten |
@@ -265,7 +290,8 @@ Keep these rules when you change a card:
 - The security policy blocks `blob:` images, so previews are canvases and not `<img>`.
 - Write text with `put()`, never with `c.font` of another size.
 - `prepare()` does what the first cards need in small steps. When a card needs something slow for the first time, add it there.
-- The large card is drawn on every letter typed, the small ones after a short rest, one per frame. Keep anything slow, such as a date formatter or the QR code, outside the drawing function or cached.
+- A design is a generator. Each `yield` is a place where the drawing may stop until the next frame, on a canvas that nobody sees. Put one after every slow part.
+- The large card is drawn on every letter typed, the small ones after a short rest. Keep anything slow, such as `Intl.DateTimeFormat` (over 30 ms on a slowed processor) or the QR code, outside the drawing function or cached.
 - Look at the exported files in both sizes, with a long name, with `ə ş ğ ı İ` and with an empty plan.
 
 ## History

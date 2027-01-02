@@ -75,6 +75,8 @@ const choices = (time: string) => SCHEDULE.filter((s) => s.from === time && !s.o
     </div>
   </div>
   <ScheduleImage />
+  {/* Without JavaScript a session is no button. With it, a press counts from the first moment, see `answer` in scripts/home.ts */}
+  <script is:inline>for (const b of document.querySelectorAll('.cell button')) b.disabled = false;</script>
 </section>
 
 <style>

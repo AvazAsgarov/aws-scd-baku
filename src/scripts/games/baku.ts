@@ -12,6 +12,7 @@ const KEY = 'keep-baku-online';
 /** The towers in the back first */
 const BACK = [2, 0, 1].map((i) => TOWERS[i]);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frame = () => new Promise((go) => { requestAnimationFrame(go); });
 const say = (text: string, n: string) => text.replace('#', n);
 
 /** Above the visitor's own best result. Private windows may refuse the storage */
@@ -171,11 +172,14 @@ function play(button: HTMLButtonElement) {
     hero.dataset.play = 'on'; result.hidden = true; $('hud').hidden = false;
     scrollTo({ top: 0, behavior: 'instant' });
     document.dispatchEvent(new Event('globe:pause'));
+    time = sum = auto = shown = dark = 0; next = G.first; sky = -1;
+    // in steps with a frame between them, so that the page answers the press before the city starts to move
+    await frame(); if (signal.aborted) return;
     choose(); build();
     off = spots.map(() => -1);
-    time = sum = auto = shown = dark = 0; next = G.first; sky = -1;
     clouds = G.clouds.map((at) => at + (Math.random() * 2 - 1) * G.jitter);
     note.textContent = t.hint; keys.hidden = false; numbers();
+    await frame(); if (signal.aborted) return;
     cells[0].focus({ preventScroll: true });
     await move(fit);
     // closed meanwhile, perhaps with a new game already in its place

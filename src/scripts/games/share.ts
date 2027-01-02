@@ -19,6 +19,7 @@ export async function poster(n: string, win: boolean, words: string[], event: st
   };
   c.fillStyle = INK; c.fillRect(0, 0, W, H);
   write(event, 104, 32, 600, SOFT);
+  await rest();
   write(words[0], 222, 92, 700, '#ffffff');
 
   await rest();
@@ -33,6 +34,7 @@ export async function poster(n: string, win: boolean, words: string[], event: st
   c.fillStyle = '#4a4d53'; c.fill(unlit);
   await rest();
   write(words[1], 644, 44, 600, '#ffffff');
+  await rest();
   write(words[2], 768, 92, 700, HOT);
   write(address, 832, 36, 600, '#ffffff');
 

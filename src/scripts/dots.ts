@@ -1,6 +1,7 @@
 // A grid of dots that shows a drawing and morphs into the next one. Dots move away from the pointer, a click
 // sends a wave. Frames are drawn only while something moves and the field is on the screen.
 import { FONT, raster, type Paint } from '@/lib/raster';
+import { turn } from './quiet';
 
 type Look = {
   /** Distance between dots in px, for the given size of the field */
@@ -76,7 +77,7 @@ export function dotField(cv: HTMLCanvasElement, look: Look, paint: Paint) {
     cv.addEventListener('pointerleave', out); cv.addEventListener('pointercancel', out);
   }
 
-  new ResizeObserver(size).observe(cv);
+  new ResizeObserver(() => turn(size)).observe(cv);
   new IntersectionObserver((list) => { seen = list.at(-1)!.isIntersecting; wake(); }, { threshold: 0.15 }).observe(cv);
   // letters and numbers are drawn again when the font is there
   document.fonts.load(`800 40px ${FONT}`, 'A0').then(() => show(paint));

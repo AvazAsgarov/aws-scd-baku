@@ -1,7 +1,7 @@
 // The countdown: see components/Countdown.astro. Every number is worked out from the time of day at each tick, so
 // the clock cannot drift. It runs only while it is on the screen.
 import { daysLeft, midnight } from '@/data/event';
-import { FONT, setFont } from '@/lib/raster';
+import { FONT, send, setFont } from '@/lib/raster';
 import { heroDays } from './days';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,6 +15,8 @@ const words = JSON.parse(root.dataset.words!) as Record<'one' | 'many' | 'end' |
 const part = (name: string) => root.querySelector<HTMLElement>(`[data-c=${name}]`)!;
 const cv = root.querySelector('canvas')!, c = cv.getContext('2d')!;
 
+/** The ride to April was asked for before the pictures were there */
+let wanted = false;
 let days = NaN, W = 0, H = 0, pad = 0, raf = 0, timer = 0, visible = false, met = calm;
 /** Where the viewer stands: 0 is today, `days` is the event */
 let at = 0;
@@ -56,8 +58,11 @@ function* prepare() {
   if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); }
   c.setTransform(q, 0, 0, q, 0, 0);
   setFont(c, 800);
+  // the browser builds the font at the first text, and the word and the digits each take their time
   const first = c.measureText(count ? String(count) : words.end);
+  yield;
   gaps = Array.from({ length: 10 }, (_, d) => c.measureText(String(d)).width / 100);
+  yield;
   const end = c.measureText(words.end);
   // the height of the word with the gap around it, so that the dot of an i is never cut
   wide = end.width / 100; rise = end.actualBoundingBoxAscent / 100 + 0.05; front = first.width / 100;
@@ -77,11 +82,9 @@ function* prepare() {
     for (let n = 0; n < 20; n++) {
       yield;
       write(on, String(n % 10), cell * (n % 10) + px * ROOM, (pic.height / 2) * (n > 9 ? 1 : 0) + px * (0.74 + ROOM), px, n > 9 ? '' : line, thick);
+      send(pic);
     }
     made.push({ size: big * part, cell, pic });
-    yield;
-    // the first use sends the picture to the graphics card
-    c.drawImage(pic, 0, 0, 1, 1);
   }
   if (!calm) {
     yield;
@@ -89,8 +92,7 @@ function* prepare() {
     pic.width = Math.ceil(px * (wide + 2 * ROOM)); pic.height = Math.ceil(px * (1 + 2 * ROOM));
     const on = pic.getContext('2d')!;
     write(on, words.end, px * ROOM, px * (0.76 + ROOM), px);
-    yield;
-    c.drawImage(pic, 0, 0, 1, 1); tail = pic;
+    send(pic); tail = pic;
   }
   sheets = made; ready = true;
   yield;
@@ -157,8 +159,10 @@ const frame = (now: number) => {
 const wake = () => { if (W && visible && !document.hidden && !calm && days >= 0) raf ||= requestAnimationFrame(frame); };
 const go = (ms: number, way: (p: number) => number) => { trip = { t: performance.now(), ms, way }; at = way(0); wake(); };
 
+const ride = () => { wanted = !ready; if (ready) { met = true; go(3600, (p) => days * (1 - Math.abs(ease(p) * 2 - 1) ** 3)); } };
 /** The first look starts at the end of the line and comes back to today */
 const begin = () => {
+  if (wanted && ready) { ride(); return; }
   if (visible && !met && ready) { met = true; if (days > 1) go(1700, (p) => (1 - ease(p)) * (days - 0.6)); }
   wake();
 };
@@ -179,7 +183,7 @@ const say = (n: number) => {
   heroDays(n);
   section.querySelector<HTMLElement>('.join p')!.hidden = over;
   if (W) start();
-  if (stepped && !calm) go(900, (p) => ease(p) - 1);
+  if (stepped && !calm && ready) go(900, (p) => ease(p) - 1);
 };
 
 const tick = () => {
@@ -205,4 +209,4 @@ new IntersectionObserver((list) => {
   begin();
 }, { threshold: [0, 0.3] }).observe(cv);
 document.addEventListener('visibilitychange', () => { tick(); wake(); });
-if (!calm) for (const one of [part('run'), cv]) one.addEventListener('click', () => go(3600, (p) => days * (1 - Math.abs(ease(p) * 2 - 1) ** 3)));
+if (!calm) for (const one of [part('run'), cv]) one.addEventListener('click', ride);

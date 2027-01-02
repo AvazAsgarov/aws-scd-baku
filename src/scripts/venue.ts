@@ -1,4 +1,6 @@
 // The map of the venue: changes the route, leads the walker, enlarges the map on a phone, copies the address.
+import { turn } from './quiet';
+
 const root = document.querySelector<HTMLElement>('#venue')!;
 const get = <T extends Element = HTMLElement>(q: string, from: ParentNode = root) => from.querySelector<T>(q)!;
 const all = <T extends Element = HTMLElement>(q: string, from: ParentNode = root) => [...from.querySelectorAll<T>(q)];
@@ -62,18 +64,23 @@ const rows = () => all(`[data-way="${route}"] [data-step]`);
 
 /** Sizes are read, and canvases made, when the map changes its size: a press never waits for that */
 const measure = () => {
-  for (const p of plates.values()) {
+  // everything is read before anything is written, so the page is laid out once
+  const ready = [...plates.values()].flatMap((p) => {
     const w = p.sheet.offsetWidth;
-    if (!w) continue;
+    if (!w) return [];
     const css = getComputedStyle(p.sheet), v = (name: string) => parseFloat(css.getPropertyValue(name));
     p.at = { s: w / +get('img', p.el).getAttribute('width')!, x: p.sheet.offsetLeft, y: p.sheet.offsetTop };
     [p.k, p.stop] = [v('--k'), v('--stop')];
-    p.el.style.setProperty('--w', `${32 * p.k * v('--one') * p.at.s}`);
+    return [[p, 32 * p.k * v('--one') * p.at.s] as const];
+  });
+  for (const [p, wide] of ready) {
+    p.el.style.setProperty('--w', `${wide}`);
     for (const r of p.routes.values()) {
       r.walks.style.transform = moved(p, r, r.length * p.stop);
-      requestAnimationFrame(() => {
-        const dpr = Math.min(devicePixelRatio, 3) * p.at.s, c = r.canvas.getContext('2d')!;
-        r.canvas.width = Math.ceil(r.box[2] * dpr);
+      turn(() => {
+        const dpr = Math.min(devicePixelRatio, 3) * p.at.s, c = r.canvas.getContext('2d')!, width = Math.ceil(r.box[2] * dpr);
+        if (r.canvas.width === width) return;
+        r.canvas.width = width;
         r.canvas.height = Math.ceil(r.box[3] * dpr);
         c.scale(dpr, dpr);
         c.translate(-r.box[0], -r.box[1]);
@@ -237,19 +244,19 @@ const travel = (from: Plate, to: Plate) => {
 // --- When to play: the first time the map is seen. Without JavaScript the route is simply there ---
 root.classList.add('live');
 let seen = false;
-if (!still.matches) {
-  root.classList.add('wait');
-  new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    if (!seen) play();
-    seen = true;
-  }, { threshold: 0.45 }).observe(get('.map'));
-}
+const first = new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return;
+  io.disconnect();
+  if (!seen) play();
+  seen = true;
+}, { threshold: 0.45 });
+if (!still.matches) root.classList.add('wait');
 // The layers are made shortly before the map comes into view, and given up when it is far away
 new IntersectionObserver(([e]) => root.classList.toggle('near', e.isIntersecting), { rootMargin: '600px 0px' }).observe(get('.map'));
-let was = '';
-new ResizeObserver(() => {
+let was = '', measured = () => {};
+/** A press from before this moment waits for it, see `answer` in scripts/home.ts */
+export const ready = new Promise<void>((done) => { measured = done; });
+new ResizeObserver(() => turn(() => {
   const is = `${view.clientWidth} ${view.clientHeight} ${devicePixelRatio}`;
   if (is === was) return;
   was = is;
@@ -257,7 +264,10 @@ new ResizeObserver(() => {
   settle();
   measure();
   settle();
-}).observe(view);
+  measured();
+  // after the canvases, which are made in the pauses before
+  if (!seen && !still.matches) turn(() => first.observe(get('.map')));
+})).observe(view);
 
 /** In the larger map people scroll. It opens at the university, where the detail helps most */
 const centre = (behavior: ScrollBehavior) => {
@@ -364,5 +374,3 @@ copy.addEventListener('click', async () => {
   clearTimeout(timer);
   timer = window.setTimeout(() => { copy.textContent = label; get('[data-say]').textContent = ''; }, 3500);
 });
-
-export {};

@@ -137,26 +137,31 @@ function rows(names: string[]): [string, number][] {
   for (const n of names) { const last = list.at(-1); if (names.length > 6 && last && last.length + n.length < 27) list[list.length - 1] = `${last} · ${n}`; else list.push(n); }
   return list.map((t, i) => [t, i]);
 }
-/** Making a date formatter is slow, so the countdown keeps its own */
-const dates = (p: Intl.DateTimeFormatOptions) => { let f: Intl.DateTimeFormat; return (at: number) => (f ??= new Intl.DateTimeFormat('en-GB', { ...p, timeZone: 'Asia/Baku' })).format(at); };
-const DAY = dates({ day: 'numeric' }), MONTH = dates({ month: 'short' }), LAST = dates(EVENT.date ? { day: 'numeric', month: 'short' } : { month: 'long' });
+/** Dates in Baku, four hours ahead of UTC all year. The first Intl.DateTimeFormat of a page stops a phone for 35 ms */
+const NAMES = 'January February March April May June July August September October November December'.split(' ');
+const baku = (at: number) => new Date(at + 4 * 36e5), DAY = (at: number) => baku(at).getUTCDate(), LONG = (at: number) => NAMES[baku(at).getUTCMonth()];
+const MONTH = (at: number) => LONG(at).slice(0, LONG(at)[0] === 'S' ? 4 : 3), LAST = (at: number) => (EVENT.date ? `${DAY(at)} ${MONTH(at)}` : LONG(at));
 
-const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => void> = {
-  globe(c, o, T) { globe(c, o, T); head(c, o, o.safe + 62, T.ink, T.pop); foot(c, o, T); },
-  baku(c, o, T) {
+/** Each `yield` is a place where the rest can wait for the next frame, see `slices`. Nothing may be saved or clipped there */
+const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => Generator<void>> = {
+  *globe(c, o, T) { globe(c, o, T); yield; head(c, o, o.safe + 62, T.ink, T.pop); yield; foot(c, o, T); },
+  *baku(c, o, T) {
     const story = o.shape === 'story', g = o.h - (story ? 330 : 92), cx = (541 - 29) * (1080 / 893), r = story ? 272 : 236, white = o.colour === 'orange' ? '#ffffff' : HOT;
     disc(c, cx, g - r * 0.98, r, white);
     c.fillStyle = T.bg; c.fillRect(0, g, 1080, o.h - g);
     if (o.city) city(c, o.city, 0, 1080, g);
     // the sun on the water
     if (story) for (let i = 0; i < 9; i++) { const w = [330, 250, 380, 210, 290, 170, 220, 120, 70][i], q = [0, 26, -18, 14, -30, 8, -12, 16, 0][i]; c.fillStyle = i % 3 === 1 ? T.ink : white; c.fillRect(cx + q - w / 2, g + 74 + i * 26, w, 3); }
+    yield;
     head(c, o, o.safe + 62, T.ink, T.pop);
+    yield;
     const N = halves(o.name), s = Math.min(story ? 210 : 178, ...N.map((l) => fit(c, l, W, 999)));
     let y = o.safe + (story ? 270 : 222) + s * 0.72;
     N.forEach((l, i) => { if (i) y += s * 1.06; big(c, l, y, s, T.ink); });
+    yield;
     put(c, EVENT.name, L, y + 100, 52, 700, T.ink); meta(c, o, y + 170, T.ink, T.pop);
   },
-  photo(c, o, T) {
+  *photo(c, o, T) {
     const m = o.photo?.img, top = o.safe + 164, g = o.h - o.safe - 330, h = g - top;
     if (m) {
       // the photo starts below the heading so nothing covers the face
@@ -169,56 +174,66 @@ const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => void> = {
       c.fillStyle = T.pop; c.fillRect(0, top, 1080, h);
       put(c, a, 540 - z * 0.02, top + h * 0.45 + (up - tall / 2) * z, z, 800, T.bg, 'center', -0.04);
     }
+    yield;
     // the picture dissolves into dots at the bottom
     const gap = 20, rows = 9, p = new Path2D();
     for (let j = 0; j < rows; j++) for (let i = -1; i < 55; i++) { const q = ((j + 1) / rows) ** 1.1 * gap * 0.74, x = (i + 0.5 + (j % 2) / 2) * gap, y = g - (rows - 1 - j) * gap * 0.87; p.moveTo(x + q, y); p.arc(x, y, q, 0, 7); }
     c.fillStyle = T.bg; c.fill(p); c.fillRect(0, g, 1080, o.h);
-    head(c, o, o.safe + 62, T.ink, T.pop); foot(c, o, T);
+    yield;
+    head(c, o, o.safe + 62, T.ink, T.pop); yield; foot(c, o, T);
   },
   // the first name in large dotted letters, cut into lines as on a poster
-  dots(c, o, T) {
+  *dots(c, o, T) {
     head(c, o, o.safe + 62, T.ink, T.pop);
+    yield;
     const word = words(o.name)[0], one = whole(word), all = one ? [word] : pieces(word.toLocaleUpperCase('az')).slice(0, 15), n = all.length, count = Math.ceil(n / (n <= 4 ? 2 : n <= 9 ? 3 : 5));
     // lines of nearly the same length: 5 letters are 3 and 2, 7 are 3, 2 and 2
     const cut = Array.from({ length: count + 1 }, (_, i) => Math.ceil((i * n) / count)), list = cut.slice(1).map((end, i) => all.slice(cut[i], end));
     const top = o.safe + 190, h = o.h - o.safe - 346 - top, gap = 14, cols = Math.floor(W / gap), rows = Math.floor(h / list.length / gap) - 2;
-    list.forEach((l, i) => dots(c, letters(l, one ? 1.3 : undefined), L, top + i * (h / list.length), cols, rows, gap, i % 2 ? (o.colour === 'orange' ? '#ffffff' : T.pop) : T.ink, o.colour === 'black' ? '#4a4d53' : '#13141640'));
+    for (const [i, l] of list.entries()) { dots(c, letters(l, one ? 1.3 : undefined), L, top + i * (h / list.length), cols, rows, gap, i % 2 ? (o.colour === 'orange' ? '#ffffff' : T.pop) : T.ink, o.colour === 'black' ? '#4a4d53' : '#13141640'); yield; }
     foot(c, o, T);
   },
   // a festival poster of the sessions in the visitor's plan. No times: a shared picture cannot be corrected later
-  lineup(c, o, T) {
+  *lineup(c, o, T) {
     head(c, o, o.safe + 62, T.ink, T.pop);
+    yield;
     const own = SCHEDULE.filter((s) => o.plan.includes(s.id)), names = [...new Set((own.length ? own : SCHEDULE.filter((s) => s.learn || s.icon === 'mic' || s.icon === 'bolt')).map((s) => s.name))];
     const list = rows(names);
     const top = o.safe + 214, end = o.h - o.safe - 384, air = 1.02;
     put(c, own.length ? CARD.mine : CARD.all, L, top + 22, 38, 600, T.ink);
     c.fillStyle = T.ink; c.fillRect(L, top + 48, W, 4);
     // every line as wide as the card, like the names on a festival poster, until the height is used up
-    const from = top + 62, sizes = list.map(([t]) => fit(c, t, W * 1.03, 250, 800)), k = Math.min(1, (end - from) / sizes.reduce((n, s) => n + s * air, 0)), spare = Math.min(names.length < 4 ? 70 : 28, (end - from - k * sizes.reduce((n, s) => n + s * air, 0)) / list.length);
+    const from = top + 62, sizes: number[] = [];
+    for (const [t] of list) { sizes.push(fit(c, t, W * 1.03, 250, 800)); yield; }
+    const k = Math.min(1, (end - from) / sizes.reduce((n, s) => n + s * air, 0)), spare = Math.min(names.length < 4 ? 70 : 28, (end - from - k * sizes.reduce((n, s) => n + s * air, 0)) / list.length);
     let y = from;
-    list.forEach(([t, n], i) => { const s = sizes[i] * k; y += s * air + spare; big(c, t, y - s * 0.16, s, n % 2 ? T.pop : T.ink); });
+    for (const [i, [t, n]] of list.entries()) { yield; const s = sizes[i] * k; y += s * air + spare; big(c, t, y - s * 0.16, s, n % 2 ? T.pop : T.ink); }
+    yield;
     c.fillStyle = T.ink; c.fillRect(L, end + 16, W, 4);
     foot(c, o, T);
   },
-  count(c, o, T) {
+  *count(c, o, T) {
     head(c, o, o.safe + 62, T.ink, T.pop);
+    yield;
     const n = String(o.days), after = daysText(o.days), story = o.shape === 'story', s = Math.min(story ? 800 : 596, fit(c, n, W, 999)), y = o.safe + (story ? 240 : 218) + s * 0.71;
     big(c, n, y, s, T.pop);
     const a = fit(c, after, W, story ? 128 : 118), ya = y + 60 + a * 0.75; big(c, after, ya, a, T.ink);
+    yield;
     // one bar for each day from today until the event
     const d = Math.max(1, o.days), end = midnight(TARGET), yr = story ? (ya + o.h - o.safe - 330) / 2 - 30 : ya + 62, step = W / d;
-    const date = (i: number, f: typeof DAY) => f(end - (d - i) * 864e5);
+    const date = <V>(i: number, f: (at: number) => V) => f(end - (d - i) * 864e5);
     let free = L;
     for (let i = 0; i <= d; i++) {
-      const x = L + i * step, first = date(i, DAY) === '1', last = i === d;
+      const x = L + i * step, first = date(i, DAY) === 1, last = i === d;
       c.fillStyle = last ? T.pop : T.ink; c.fillRect(last ? R - 8 : x, yr, last ? 8 : first || !i ? 5 : 3, first || last || !i ? 64 : 34);
       if (!first && !last) continue;
       const m = date(i, last ? LAST : MONTH), w = wide(c, m, 30, 600), lx = last ? R - w : x;
       if (last || (lx >= free && lx + w < R - 130)) { put(c, m, lx, yr + 104, 30, 600, last ? T.pop : T.ink); free = lx + w + 24; }
     }
+    yield;
     foot(c, o, T);
   },
-  ticket(c, o, T) {
+  *ticket(c, o, T) {
     const x = 60, w = 960, y = o.safe + 60, h = o.h - 2 * y, cut = y + h - 560, l = x + 52, e = x + w - 52, black = o.colour === 'black', [ink, pop, sky] = black ? [INK, '#ffffff', HOT] : ['#ffffff', HOT, INK];
     c.save(); c.beginPath(); c.roundRect(x, y, w, h, 30); c.clip();
     c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h); c.fillStyle = sky; c.fillRect(x, y, w, cut - y);
@@ -226,19 +241,25 @@ const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => void> = {
     const gap = 20, a = y + (o.shape === 'story' ? 560 : 290), rows = Math.floor((cut - 26 - a) / gap);
     carpet(c, o.name, x, cut - 20 - rows * gap, w / gap, rows, gap, ink, pop);
     c.restore();
+    yield;
     head(c, o, y + 52, ink, pop, l, e);
+    yield;
     if (o.shape === 'story') { const s = fit(c, 'Community Day', e - l, 124), ty = y + 320; big(c, 'AWS Student', ty, s, ink, l); big(c, 'Community Day', ty + s, s, ink, l); } else big(c, EVENT.name, y + 236, fit(c, EVENT.name, e - l + 30, 90), ink, l);
     for (const q of [x, x + w]) disc(c, q, cut, 30, T.bg);
     c.fillStyle = T.bg; for (let i = x + 56; i < x + w - 56; i += 28.4) { c.beginPath(); c.roundRect(i, cut - 4, 16, 8, 4); c.fill(); }
+    yield;
     big(c, o.name, cut + 134, fit(c, o.name, e - l, 100), INK, l);
     [o.day, o.host, CARD.organiser].forEach((v, i) => { const yy = cut + 222 + i * 104; put(c, CARD.ticket[i], l, yy, 27, 500, '#5b5e64'); put(c, v, l, yy + 44, 38, 700, INK); });
+    yield;
     code ??= qr(EVENT.url);
     if (code) { square(c, e - 250, cut + 198, 250); put(c, CARD.qr, e - 125, cut + 492, 27, 600, INK, 'center'); }
   },
-  invite(c, o, T) {
+  *invite(c, o, T) {
     head(c, o, o.safe + 62, T.ink, T.pop);
+    yield;
     const to = o.friend.trim() || CARD.pal, story = o.shape === 'story', N = [`${to},`, ...CARD.come], s = Math.min(story ? 250 : 216, ...N.map((l) => fit(c, l, W, 999)));
     let y = o.safe + (story ? 300 : 216) + s * 0.72; N.forEach((l, i) => { if (i) y += s * 0.97; big(c, l, y, s, T.ink); });
+    yield;
     // a line from the sender to the friend
     const by = o.h - o.safe - 330, up = Math.min(300, by - y - 70), a = L + 18, b = R - 18, at = (p: number) => [a + (b - a) * p, by - 4 * up * p * (1 - p)] as const;
     c.strokeStyle = T.ink; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); for (let p = 0; p <= 1.001; p += 0.02) c.lineTo(...at(p)); c.stroke();
@@ -249,17 +270,19 @@ const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => void> = {
   },
 };
 
-export function paint(c: Ctx, design: Design, o: Options) {
+/** The card in parts: everything at once takes longer than a frame on a phone */
+export function* slices(c: Ctx, design: Design, o: Options) {
   const [w, h] = SIZES[o.shape], T = THEMES[o.colour];
   c.fillStyle = T.bg; c.fillRect(0, 0, w, h);
-  draw[design](c, { ...o, ...facts(), w, h, safe: o.shape === 'story' ? 170 : 0, days: Math.max(0, daysLeft(TARGET)), name: o.name.trim().replace(/\s+/g, ' ') || CARD.you }, T);
+  yield* draw[design](c, { ...o, ...facts(), w, h, safe: o.shape === 'story' ? 170 : 0, days: Math.max(0, daysLeft(TARGET)), name: o.name.trim().replace(/\s+/g, ' ') || CARD.you }, T);
 }
+export const paint = (c: Ctx, design: Design, o: Options) => { for (const _ of slices(c, design, o)); };
 /** What the first cards would all need in one frame, done before in small steps: the font of each weight with the words on
-    every card, the date formatters and the QR code */
+    every card and the QR code */
 export async function prepare(verb: string) {
   const c = document.createElement('canvas').getContext('2d')!, { day, host } = facts();
   const texts: [number, string][] = [[500, CARD.ticket[0]], [600, day], [600, host], [700, verb], [700, EVENT.name], [800, CARD.you]];
-  const steps = [...texts.map(([weight, text]) => () => wide(c, text, 100, weight)), ...[DAY, MONTH, LAST].map((f) => () => f(0)), () => { code ??= qr(EVENT.url); }];
+  const steps = [...texts.map(([weight, text]) => () => wide(c, text, 100, weight)), () => { code ??= qr(EVENT.url); }];
   for (const step of steps) { await new Promise((go) => { setTimeout(go, 20); }); step(); }
 }
 export const ALL = Object.keys(DESIGNS) as Design[];

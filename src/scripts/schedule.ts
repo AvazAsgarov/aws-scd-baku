@@ -99,7 +99,6 @@ more.addEventListener('click', () => open(more.getAttribute('aria-expanded') ===
 
 for (const cell of cells) {
   const b = button(cell);
-  b.disabled = false;
   b.addEventListener('click', () => { press(cell); look(cell); });
   b.addEventListener('focus', () => look(cell));
   cell.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') look(cell); });

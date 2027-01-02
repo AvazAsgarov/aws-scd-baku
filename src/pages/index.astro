@@ -14,8 +14,9 @@ import Base from '@/layouts/Base.astro';
 ---
 <Base path="/">
   {/* A visit that starts at the top: the sections below the first ones are laid out later, one by one (scripts/home.ts).
-      Otherwise a phone works out the whole page before it shows the first line, and again when the font arrives */}
-  <script is:inline>if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') document.documentElement.classList.add('fresh');</script>
+      Otherwise a phone works out the whole page before it shows the first line, and again when the font arrives.
+      It also keeps the presses that come before the code, `answer` in scripts/home.ts does them, and a form must not leave the page meanwhile */}
+  <script is:inline>if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') document.documentElement.classList.add('fresh');taps=new Set;addEventListener('click',e=>{(e=e.target.closest?.('button:not([popovertarget])'))&&taps.add(e)},true);addEventListener('submit',e=>e.preventDefault())</script>
   <main id="top">
     <Hero><Game /></Hero>
     <About />

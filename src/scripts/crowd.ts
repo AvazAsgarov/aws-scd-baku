@@ -2,6 +2,7 @@
 // front. The same people fill the three halls, then walk into another shape for the fact the visitor looks at.
 // Frames are drawn only while somebody walks.
 import { raster, word } from '@/lib/raster';
+import { turn } from './quiet';
 
 /** x, y, and 1 for an orange dot */
 type Spot = [x: number, y: number, hot?: number];
@@ -65,14 +66,14 @@ const gather = (next: number) => {
   wake();
 };
 
-new ResizeObserver(() => {
+new ResizeObserver(() => turn(() => {
   const q = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
   if (!w) return;
   W = w; H = h; cv.width = W * q; cv.height = H * q; c.setTransform(q, 0, 0, q, 0, 0);
   // at first they stand anywhere, and come in when the picture is seen
   if (!people.length) people = halls().sort(byX).map((to, i) => [[to[0] + (((i * 0.618) % 1) - 0.5) * W * 0.5, ((i * 0.755) % 1) * H, to[2]], to, 110 + ((i * 61) % 97) * 1.7]);
   gather(fact);
-}).observe(cv);
+})).observe(cv);
 new IntersectionObserver((list) => { if (list.at(-1)!.isIntersecting) { seen = true; wake(); } }, { threshold: 0.45 }).observe(cv);
 
 if (!calm) {

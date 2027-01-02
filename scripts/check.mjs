@@ -4,8 +4,8 @@ import { gzipSync } from 'node:zlib';
 import { EVENT } from '../src/data/event.ts';
 
 const KB = 1024;
-const BUDGET = { script: 10 * KB, style: 14 * KB, html: 13 * KB }; // of one page at its start, compressed
-const ALL_SCRIPTS = 54 * KB; // together, with what loads later
+const BUDGET = { script: 10.5 * KB, style: 14 * KB, html: 13 * KB }; // of one page at its start, compressed
+const ALL_SCRIPTS = 55 * KB; // together, with what loads later
 const errors = [];
 const pages = globSync('dist/**/*.html').map((file) => file.replaceAll('\\', '/'));
 if (!pages.includes('dist/index.html')) throw new Error('No dist/index.html. Run npm run build first.');

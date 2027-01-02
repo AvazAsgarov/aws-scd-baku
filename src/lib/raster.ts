@@ -13,6 +13,10 @@ export function raster(cols: number, rows: number, paint: Paint) {
   return Float32Array.from({ length: cols * rows }, (_, i) => px[i * 4 + 3] / 255);
 }
 
+let drop: CanvasRenderingContext2D | undefined;
+/** A canvas collects what is drawn on it and does the work when somebody looks. This makes it do the work now */
+export const send = (cv: HTMLCanvasElement) => { drop ??= document.createElement('canvas').getContext('2d')!; drop.drawImage(cv, 0, 0, 1, 1); };
+
 /** Every text on a canvas is written with a font of 100px and scaled. A browser builds the font anew for each size it
     meets, which takes 4 ms on a laptop and 15 on a phone */
 export const setFont = (c: CanvasRenderingContext2D, weight: number) => { c.font = `${weight} 100px ${FONT}`; };
