@@ -2,7 +2,7 @@
 // Loaded when the visitor comes near the section.
 import { CARD, type Colour, type Design, type Shape } from '@/data/share';
 import { SIZES, fonts, logos, skyline, type Logos } from '@/lib/art';
-import { ALL, MOVES, TONE, paint, skylineOf, type Photo } from '@/lib/cards';
+import { ALL, MOVES, TONE, paint, prepare, skylineOf, type Photo } from '@/lib/cards';
 import { choice } from './choice';
 import { canShare, png, save, share } from './give';
 import { quiet, still } from './quiet';
@@ -119,7 +119,8 @@ $('[type=range]').addEventListener('input', (e) => { photo!.at = Number((e.targe
 const finished = async () => {
   const [w, h] = SIZES[shape], cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
-  paint(cv.getContext('2d')!, design, { ...options(design), t: time });
+  // without the graphics card, see games/share.ts
+  paint(cv.getContext('2d', { willReadFrequently: true })!, design, { ...options(design), t: time });
   return png(cv, 'aws-scd-odlar-yurdu.png');
 };
 const named = () => { if (name.value.trim()) return true; wrong.textContent = CARD.empty; name.setAttribute('aria-invalid', 'true'); name.focus(); return false; };
@@ -142,4 +143,4 @@ copy.addEventListener('click', () => {
 
 // a name typed before this code came is kept
 // the small cards are drawn once, when everything they need is here
-quiet().then(letters).catch(() => {}).then(() => { refresh(); return logos(); }).then(async (l) => { set = l; await quiet(); return scenery(); }).catch(gone).then(() => { ready = true; refresh(0); });
+quiet().then(letters).then(() => prepare(verb)).catch(() => {}).then(() => { refresh(); return logos(); }).then(async (l) => { set = l; await quiet(); return scenery(); }).catch(gone).then(() => { ready = true; refresh(0); });

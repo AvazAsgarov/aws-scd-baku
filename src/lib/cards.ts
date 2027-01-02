@@ -2,7 +2,7 @@
 import { EVENT, TARGET, daysLeft, midnight } from '@/data/event';
 import { CARD, DESIGNS, daysText, type Colour, type Design, type Shape } from '@/data/share';
 import { SCHEDULE } from '@/data/schedule';
-import { CAL, HOT, INK, PIN, SIZES, city, facts, fit, icon, put, space, wide, type Ctx, type Logos } from './art';
+import { CAL, HOT, INK, PIN, SIZES, city, facts, fit, icon, put, wide, type Ctx, type Logos } from './art';
 import { HOME, drawGlobe } from './globe.js';
 import { qr } from './qr';
 import { FONT, raster, type Paint } from './raster';
@@ -30,11 +30,11 @@ export type Options = {
 type Card = Options & { w: number; h: number; safe: number; days: number; day: string; host: string };
 
 /** Large text: slightly tight letters, optically aligned to the left edge */
-const big = (c: Ctx, text: string, y: number, size: number, color: string, x = L) => { space(c, -size * 0.035); put(c, text, x - size * 0.05, y, size, 800, color); space(c, 0); };
+const big = (c: Ctx, text: string, y: number, size: number, color: string, x = L) => put(c, text, x - size * 0.05, y, size, 800, color, 'left', -0.035);
 /** A name over two lines: first name, surname */
 const halves = (s: string) => { const w = s.split(/\s+/), n = Math.ceil(w.length / 2); return w.length > 1 ? [w.slice(0, n).join(' '), w.slice(n).join(' ')] : w; };
-/** The letters of a word. Intl.Segmenter keeps an emoji in one piece */
-const pieces = (s: string) => ('Segmenter' in Intl ? [...new Intl.Segmenter().segment(s)].map((x) => x.segment) : [...s]);
+/** The letters of a word. Intl.Segmenter keeps an emoji in one piece. Starting it takes 10 ms, so a plain Latin name goes without */
+const pieces = (s: string) => ('Segmenter' in Intl && /[^\0-\u024f]/.test(s) ? [...new Intl.Segmenter().segment(s)].map((x) => x.segment) : [...s]);
 /** The words of a name without emoji between them, unless there is nothing else */
 const words = (s: string) => { const all = s.split(' '), real = all.filter((w) => /\p{L}/u.test(w)); return real.length ? real : all; };
 const initials = (s: string) => words(s).slice(0, 2).map((w) => pieces(w)[0].toLocaleUpperCase('az')).join('');
@@ -52,13 +52,17 @@ const disc = (c: Ctx, x: number, y: number, r: number, color: string) => { c.fil
 
 /** A drawing in dots, like the pictures of the page. x and y are its corner, gap is the distance between dots */
 function dots(c: Ctx, paint: Paint, x: number, y: number, cols: number, rows: number, gap: number, color: string, faint?: string) {
-  const on = new Path2D(), off = new Path2D();
+  const on = new Path2D(), off = new Path2D(), full = new Path2D(), empty = new Path2D();
   raster(cols, rows, paint).forEach((v, i) => {
-    const px = x + ((i % cols) + 0.5) * gap, py = y + (Math.floor(i / cols) + 0.5) * gap, r = (0.1 + 0.36 * v) * gap, p = v > 0.12 ? on : off;
+    const px = x + ((i % cols) + 0.5) * gap, py = y + (Math.floor(i / cols) + 0.5) * gap, r = (0.1 + 0.36 * v) * gap;
+    // most dots have the largest or the smallest size: a short line with round ends is the same dot and a third of the work
+    if (v === 0 || v === 1) { const p = v ? full : empty; p.moveTo(px, py); p.lineTo(px + 0.01, py); return; }
+    const p = v > 0.12 ? on : off;
     p.moveTo(px + r, py); p.arc(px, py, r, 0, 7);
   });
-  if (faint) { c.fillStyle = faint; c.fill(off); }
-  c.fillStyle = color; c.fill(on);
+  c.lineCap = 'round';
+  if (faint) { c.fillStyle = c.strokeStyle = faint; c.fill(off); c.lineWidth = 0.2 * gap; c.stroke(empty); }
+  c.fillStyle = c.strokeStyle = color; c.fill(on); c.lineWidth = 0.92 * gap; c.stroke(full);
 }
 /** Numbers from 0 to 1 that are always the same for one text */
 function dice(text: string) {
@@ -163,7 +167,7 @@ const draw: Record<Design, (c: Ctx, o: Card, T: Theme) => void> = {
       wide(c, a, 100, 800);
       const m = c.measureText(a), up = m.actualBoundingBoxAscent / 100, tall = up + m.actualBoundingBoxDescent / 100, z = Math.min(fit(c, a, W * 0.92, 999), (h * 0.72) / tall);
       c.fillStyle = T.pop; c.fillRect(0, top, 1080, h);
-      space(c, -z * 0.04); put(c, a, 540 - z * 0.02, top + h * 0.45 + (up - tall / 2) * z, z, 800, T.bg, 'center'); space(c, 0);
+      put(c, a, 540 - z * 0.02, top + h * 0.45 + (up - tall / 2) * z, z, 800, T.bg, 'center', -0.04);
     }
     // the picture dissolves into dots at the bottom
     const gap = 20, rows = 9, p = new Path2D();
@@ -249,5 +253,13 @@ export function paint(c: Ctx, design: Design, o: Options) {
   const [w, h] = SIZES[o.shape], T = THEMES[o.colour];
   c.fillStyle = T.bg; c.fillRect(0, 0, w, h);
   draw[design](c, { ...o, ...facts(), w, h, safe: o.shape === 'story' ? 170 : 0, days: Math.max(0, daysLeft(TARGET)), name: o.name.trim().replace(/\s+/g, ' ') || CARD.you }, T);
+}
+/** What the first cards would all need in one frame, done before in small steps: the font of each weight with the words on
+    every card, the date formatters and the QR code */
+export async function prepare(verb: string) {
+  const c = document.createElement('canvas').getContext('2d')!, { day, host } = facts();
+  const texts: [number, string][] = [[500, CARD.ticket[0]], [600, day], [600, host], [700, verb], [700, EVENT.name], [800, CARD.you]];
+  const steps = [...texts.map(([weight, text]) => () => wide(c, text, 100, weight)), ...[DAY, MONTH, LAST].map((f) => () => f(0)), () => { code ??= qr(EVENT.url); }];
+  for (const step of steps) { await new Promise((go) => { setTimeout(go, 20); }); step(); }
 }
 export const ALL = Object.keys(DESIGNS) as Design[];

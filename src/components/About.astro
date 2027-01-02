@@ -11,8 +11,6 @@ const words = T.about.big.split(' ');
   <dl>{T.about.facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
 </section>
 
-<script>import '@/scripts/crowd';</script>
-
 <style>
 .about{display:grid;grid-template:auto 1fr/minmax(0,7fr) minmax(0,6fr);gap:clamp(28px,3vw,48px) clamp(32px,5vw,90px)}
 .big{font-size:clamp(29px,4.2vw,72px);font-weight:600;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}

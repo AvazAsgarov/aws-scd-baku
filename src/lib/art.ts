@@ -1,6 +1,6 @@
 // What the pictures for visitors share (lib/cards.ts and lib/poster.ts): fonts, logos, the skyline and text helpers.
 // Loaded with them, never with the page.
-import { FONT } from './raster';
+import { FONT, setFont, write } from './raster';
 import { BOX } from './skyline.js';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -13,15 +13,12 @@ export function icon(c: Ctx, d: string, x: number, y: number, k: number, color: 
   c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = color; c.lineWidth = 2.1; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(d)); c.restore();
 }
 
-const font = (c: Ctx, size: number, weight: number) => { c.font = `${weight} ${size}px ${FONT}`; };
-export const wide = (c: Ctx, text: string, size: number, weight: number) => { font(c, size, weight); return c.measureText(text).width; };
+export const wide = (c: Ctx, text: string, size: number, weight: number) => { setFont(c, weight); return (c.measureText(text).width * size) / 100; };
 /** The size at which the text is `w` wide, at most `max` */
 export const fit = (c: Ctx, text: string, w: number, max: number, weight = 800) => Math.min(max, (w * 100) / (wide(c, text, 100, weight) || 1));
-export function put(c: Ctx, text: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left') {
-  font(c, size, weight); c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(text, x, y);
+export function put(c: Ctx, text: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left', tight = 0) {
+  c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; write(c, text, x, y, size, weight, tight);
 }
-/** Letter spacing, where the browser has it (Safari from 26) */
-export const space = (c: Ctx, px: number) => { if ('letterSpacing' in c) c.letterSpacing = `${px}px`; };
 
 async function image(src: string) { const i = new Image(); i.src = src; await i.decode(); return i; }
 /** Draws a picture once at its final size, so that using it again costs nothing */
@@ -31,7 +28,7 @@ function keep(img: HTMLImageElement, w: number) {
   return cv;
 }
 export type Logos = { white: HTMLCanvasElement[]; ink: HTMLCanvasElement[] };
-const set = (tone: string) => Promise.all([`/logo/oyu-${tone}.webp`, '/logo/inkubasiya.webp', `/logo/aws-sbg-${tone}.svg`].map(async (src, i) => keep(await image(src), i < 2 ? 200 : 420)));
+const set = (tone: string) => Promise.all([`/logo/oyu-${tone}-160.webp`, '/logo/inkubasiya-160.webp', `/logo/aws-sbg-${tone}.svg`].map(async (src, i) => keep(await image(src), i < 2 ? 200 : 420)));
 
 /** Runs something once. After a failure the next call tries again */
 function once<V>(make: () => Promise<V>) { let p: Promise<V> | undefined; return () => (p ??= make().catch((e) => { p = undefined; throw e; })); }

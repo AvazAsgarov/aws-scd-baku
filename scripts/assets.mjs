@@ -38,7 +38,7 @@ c.fillStyle = BG; c.fillRect(0, GROUND, W - 893 * k, H - GROUND); c.fillStyle = 
 const text = (t, x, y, size, weight, color = INK) => { c.font = `${size}px G${weight}`; c.fillStyle = color; c.fillText(t, x, y); };
 c.letterSpacing = '-5px'; text('AWS Student', 86, 190, 124, 700); text('Community Day', 86, 310, 124, 700); c.letterSpacing = '0px';
 text('April 2027', 92, 402, 44, 700, HOT); text('Odlar Yurdu University, Baku', 92, 460, 44, 500);
-const logos = await Promise.all(['oyu-white.webp', 'inkubasiya.webp', 'aws-sbg-white.svg'].map((f) => loadImage(`public/logo/${f}`)));
+const logos = await Promise.all(['oyu-white-160.webp', 'inkubasiya-160.webp', 'aws-sbg-white.svg'].map((f) => loadImage(`public/logo/${f}`)));
 let x = 92;
 logos.forEach((m, i) => { const h = i < 2 ? 96 : 80, w = (h * m.width) / m.height; c.drawImage(m, x, 560 - h / 2, w, h); x += w + 26; });
 fs.writeFileSync('public/cover.jpg', await cv.encode('jpeg', 86));

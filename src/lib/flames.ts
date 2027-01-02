@@ -44,16 +44,19 @@ export function flames(c: CanvasRenderingContext2D, city: boolean) {
   const CELL = city ? 3 : 2.5; // the large drawing has room for finer dots
   c.setTransform(1, 0, 0, 1, 0, 0);
   const dots = shapes.map((shape, n) => {
+    // the corners of the curves are around the shape, so only the dots between them have to be tried
+    const at = TOWERS[n].match(/[\d.]+/g)!.map(Number).filter((_: number, i: number) => i % 2 === 0), from = Math.min(...at), to = Math.max(...at);
     const list: Dot[] = [];
     for (let y = BASE + 15; y > 396; y -= CELL) for (let x = LEFT; x < LEFT + SPAN; x += CELL)
-      if (c.isPointInPath(shape, x, y)) list.push({ x, y, up: (BASE - y) / (BASE - TIPS[n][1]) });
+      if (x > from && x < to && c.isPointInPath(shape, x, y)) list.push({ x, y, up: (BASE - y) / (BASE - TIPS[n][1]) });
     return list;
   });
 
   return (view: View, look: Look) => {
     const { t, level, fade } = look, k = c.canvas.width / view.w;
     const from = LEFT - 40 + look.flagOut * (SPAN + 80), to = LEFT - 40 + look.flagIn * (SPAN + 80);
-    const isFlag = (x: number, y: number) => { const at = x + wave(y * 0.06) * 9; return at < to && at > from; };
+    const flag = look.flagIn > 0 && look.flagOut < 1;
+    const isFlag = (x: number, y: number) => { if (!flag) return false; const at = x + wave(y * 0.06) * 9; return at < to && at > from; };
     const paint = (color: string, path: Path2D) => { c.fillStyle = color; c.fill(path); };
 
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, c.canvas.width, c.canvas.height);
@@ -87,9 +90,9 @@ export function flames(c: CanvasRenderingContext2D, city: boolean) {
 
     if (look.sparks) TIPS.forEach(([x, y], n) => {
       for (let i = 0; i < 16; i++) {
-        const age = (t / 2600 + i * 0.618) % 1, side = wave(i * 12.9 + n * 5), flag = isFlag(x, y);
+        const age = (t / 2600 + i * 0.618) % 1, side = wave(i * 12.9 + n * 5), colours = isFlag(x, y) ? FLAG : FIRE;
         const px = x + side * (5 + age * 30) + wave(t * 0.002 + i) * 5 * age, py = y + 12 - age * (55 + 40 * wave(i * 7.3) ** 2);
-        c.globalAlpha = fade * level * clamp(age * 6); c.fillStyle = flag ? FLAG[i % 3] : FIRE[i % 3];
+        c.globalAlpha = fade * level * clamp(age * 6); c.fillStyle = colours[i % 3];
         c.beginPath(); c.arc(px, py, (city ? 2.3 : 1.35) * (1 - age), 0, 7); c.fill();
       }
     });

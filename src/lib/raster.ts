@@ -13,10 +13,22 @@ export function raster(cols: number, rows: number, paint: Paint) {
   return Float32Array.from({ length: cols * rows }, (_, i) => px[i * 4 + 3] / 255);
 }
 
+/** Every text on a canvas is written with a font of 100px and scaled. A browser builds the font anew for each size it
+    meets, which takes 4 ms on a laptop and 15 on a phone */
+export const setFont = (c: CanvasRenderingContext2D, weight: number) => { c.font = `${weight} 100px ${FONT}`; };
+/** tight: space between letters as a share of the size, where the browser has it (Safari from 26) */
+export function write(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, weight = 800, tight = 0) {
+  c.save();
+  c.translate(x, y); c.scale(size / 100, size / 100);
+  setFont(c, weight);
+  if (tight) c.letterSpacing = `${tight * 100}px`;
+  c.fillText(text, 0, 0);
+  c.restore();
+}
+
 /** The largest text that fits the grid, centred */
 export const word = (text: string, share = 0.94): Paint => (c, cols, rows) => {
-  c.font = `800 100px ${FONT}`;
+  setFont(c, 800);
   const size = Math.min((cols * share * 100) / c.measureText(text).width, (rows * share) / 0.72);
-  c.font = `800 ${size}px ${FONT}`;
-  c.fillText(text, cols / 2, rows / 2 + size * 0.355);
+  write(c, text, cols / 2, rows / 2 + size * 0.355, size);
 };

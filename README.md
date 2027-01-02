@@ -30,7 +30,7 @@ The website of a free one-day AWS event that students run at Odlar Yurdu Univers
 
 **Long jumps don't scroll.** "Back to top" used to drag the visitor through every animation on the page, and it stuttered. Now the screen goes dark for an eighth of a second and opens at the other end. Short jumps still scroll. → [`travel.ts`](src/scripts/travel.ts)
 
-**Each page has a size limit.** A check runs on every pull request and fails if a page goes over 25 KB of compressed JavaScript, has a broken link or lacks its security policy. The policy is written after each build and lists the hash of every inline script, so nothing else can run. → [`check.mjs`](scripts/check.mjs), [`csp.mjs`](scripts/csp.mjs)
+**Each page has a size limit.** A check runs on every pull request and fails if a page starts with more than 10 KB of compressed JavaScript, has a broken link or lacks its security policy. The policy is written after each build and lists the hash of every inline script, so nothing else can run. → [`check.mjs`](scripts/check.mjs), [`csp.mjs`](scripts/csp.mjs)
 
 There is one more thing: type the name of the host city while you are on the page.
 
@@ -42,8 +42,8 @@ Version 2 was built with Next.js and React. The page has very little state, so m
 
 | | Version 2 | Version 3 |
 | --- | --- | --- |
-| JavaScript, compressed | 177 KB | about 14 KB |
-| First load on a phone | 261 KB | 96 KB |
+| JavaScript at the first load, compressed | 177 KB | about 9 KB |
+| First load on a phone | 261 KB | 75 KB |
 | Height of the page on a desktop screen | 10,790 px | 6,039 px |
 
 Measured on local builds on 2 January 2027.

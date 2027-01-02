@@ -33,17 +33,17 @@ Two empty values in `event.ts` decide most of what the page says. Filling in `da
 The site is built with Astro 7 as static files, without a UI framework. Everything that depends on that choice is in this section.
 
 - `src/layouts/Base.astro` is the HTML around every page: metadata, font preload, header, footer and the scripts all pages share. `src/pages/` has the home page, the code of conduct, the 404 page, `robots.txt` and the sitemap.
-- Components render at build time and send no JavaScript of their own. A `<script>` in a component is bundled as a module; longer ones are in `src/scripts/`.
+- Components render at build time and send no JavaScript of their own. Scripts are in `src/scripts/`. The home page has one entry, `home.ts`, which decides when each of the others is loaded. Only a few small pieces that other pages need too are a `<script>` in their component.
 - Styles in a component apply to that component only. Names of `@keyframes` do not, so two components must not use the same one.
-- `astro.config.mjs` turns `/rules` into `rules.html`, so the address has no slash at the end. It also sets the browsers for the CSS minifier. With newer targets it writes scroll timelines into the `animation` shorthand, and browsers then ignore the line.
+- `astro.config.mjs` turns `/rules` into `rules.html`, so the address has no slash at the end. It puts the styles into the HTML, so that the first picture does not wait for a second request. It also sets the browsers for the CSS minifier. With newer targets it writes scroll timelines into the `animation` shorthand, and browsers then ignore the line.
 - TypeScript 7 checks `.astro` files through `@astrojs/ts-content-mapper`. `npm run typecheck` passes `--runExternalCode` because TypeScript asks before it runs such a package.
 
 Version 2 used Next.js and React. The page has little state, and most of the JavaScript it sent was the framework. Measured on local builds on 2 January 2027:
 
 | | Version 2 | Version 3 |
 |---|---|---|
-| JavaScript, compressed | 177 KB | about 14 KB |
-| First load on a phone | 261 KB | 96 KB |
+| JavaScript at the first load, compressed | 177 KB | about 9 KB |
+| First load on a phone | 261 KB | 75 KB |
 | Height of the page on a desktop screen | 10,790 px | 6,039 px |
 
 The height also fell because sections were merged and removed.
@@ -52,8 +52,10 @@ The height also fell because sections were merged and removed.
 
 | Script | What it does |
 |---|---|
+| `scripts/home.ts` | The entry of the home page. Starts the globe, and loads the scripts of the sections below the hero one by one after the first scroll, key or pointer movement |
 | `scripts/globe.ts` | The globe and its pause button |
-| `scripts/flames.ts` | Fire and flag on the Flame Towers, and the word `baku` |
+| `scripts/days.ts` | The number of days beside the date in the hero |
+| `scripts/flames.ts` | Fire and flag on the Flame Towers. `home.ts` waits for the click and for the word `baku` |
 | `scripts/crowd.ts` | The crowd in About: dots that walk from one shape to another |
 | `scripts/dots.ts` | A field of dots that shows a picture and changes into the next one |
 | `scripts/schedule.ts` | Chooses the dot picture for the session under the mouse, the keyboard focus or, on a phone, the scroll position. Keeps "My plan" in `localStorage` under `scd-plan` |
@@ -63,14 +65,15 @@ The height also fell because sections were merged and removed.
 | `scripts/header.ts` | Marks the current section in the menu, and shows the main button in the header only while no other one is in view. Measures the room of that button (`--by`), which the links take while it is away |
 | `scripts/travel.ts` | Jumps inside the page |
 | `scripts/insights.ts` | Vercel Web Analytics and Speed Insights, without cookies. Only in builds on Vercel |
-| In `Venue.astro` | Changes the route, enlarges the map on a phone, copies the address |
-| `scripts/countdown.ts` | The line of days, the clock and the number of days beside the date in the hero. Each digit is drawn once in three sizes, one at a time while the browser is idle after the load; a frame only places these pictures |
+| `scripts/sign.ts` | The dotted words of an empty sponsor wall |
+| `scripts/venue.ts` | Changes the route, enlarges the map on a phone, copies the address |
+| `scripts/countdown.ts` | The line of days and the clock. Each digit is drawn once in three sizes, one at a time while the browser is idle after the load; a frame only places these pictures |
 
 Without JavaScript the page is still complete: all text, the map with its route, the menu and the questions. Drawings that need a script carry the class `js` and are hidden.
 
 ## Dots
 
-`raster()` in `lib/raster.ts` runs a `Paint` function on a tiny canvas, one pixel per dot, and returns the coverage of each pixel from 0 to 1. `word()` is a `Paint` for text, and `lib/icons.ts` has the pictures of the schedule.
+`raster()` in `lib/raster.ts` runs a `Paint` function on a tiny canvas, one pixel per dot, and returns the coverage of each pixel from 0 to 1. `word()` is a `Paint` for text, `write()` puts text on any canvas, and `lib/icons.ts` has the pictures of the schedule.
 
 `dotField()` in `scripts/dots.ts` turns coverage into dot size. It returns a function; call it with another `Paint` and the dots morph into the new picture. They move away from the pointer, and a click sends a wave. It asks for animation frames only while something moves and at least 15% of the field is visible, so an idle field costs nothing.
 
@@ -154,7 +157,7 @@ The packages these scripts need are development dependencies and never reach the
 | `npm run build` | The site builds. A wrong date or a link without `https://` stops it |
 | `npm run check:site` | The built pages: broken links and anchors, repeated ids, pictures without `alt`, inline event handlers, the security policy, the site address, scroll timelines the minifier broke, and the size of each page |
 
-The size limits are per page and compressed: 25 KB of JavaScript, 15 KB of CSS, 20 KB of HTML. If a change goes over one, make the change smaller before you think about raising the limit.
+The size limits are compressed. For what a page loads at its start: 10 KB of JavaScript, 14 KB of CSS and 13 KB of HTML without its styles and scripts. All scripts together, with those that load later: 54 KB. If a change goes over one, make the change smaller before you think about raising the limit.
 
 CI runs all three on every pull request, in a job called `check`. Branch protection on `main` requires that name.
 
@@ -166,6 +169,34 @@ Browsers keep fonts and bundled files for a year (`immutable`), logos and speake
 
 After each build, `scripts/csp.mjs` writes a content security policy into every page. It allows scripts from the site itself and inline scripts whose hash is in the list, nothing else. So an inline event handler such as `onclick="..."` does not run, and a script from another address needs a change in that file. `frame-ancestors` only works as a header, so it is in `vercel.json`.
 
+## Performance
+
+Make a change work first. Then measure it and optimise it before you merge it, and compare with the build from before the change, not with your memory of it.
+
+Measured on 2 January 2027, before and after the optimisation of version 3. Median of five runs, the worst run in brackets:
+
+| | Before | After |
+|---|---|---|
+| First load on a phone, Brotli | 114 KB in 30 requests | 75 KB in 13 requests |
+| JavaScript in it | 27 KB | 9 KB |
+| The whole page on a phone, scrolled to the end | 169 KB | 147 KB |
+| First text on a phone, slow 4G | 1.74 s (1.84) | 0.96 s (0.99) |
+| Largest picture on a phone, slow 4G | 1.74 s (1.84) | 1.50 s (1.58) |
+| Main thread until the phone page is ready | 1,471 ms (1,610) | 1,111 ms (1,140) |
+| Lighthouse performance, mobile | 97 | 98 |
+| Longest task in a menu jump, phone | 255 ms (273) | 140 ms (147) |
+| Longest task when the card design changes, phone | 191 ms (201) | 147 ms (173) |
+| Longest task in the hero game, phone | 576 ms (630) | 304 ms (313) |
+| Longest task in a slow scroll to the end, phone | 64 ms (73) | 66 ms (91) |
+| Canvases in memory, phone, page used | 35 MB | 35 MB |
+| Main thread at rest: hero, countdown, every other section | 13%, 13%, under 1% | 11%, 13%, under 1% |
+
+How it was measured: both builds on the same computer, in turns, in headless Chrome at 390 and 1440 px. The times of tasks are for a processor four times slower. They were measured at full speed and multiplied by four, because the computer ran on battery, where the slowdown of Chrome's developer tools is not reliable. Differences under about 15% are noise. A real phone was not measured.
+
+Ten rounds of scrolling, game, card designs and map leave the same number of elements, listeners and canvases as one round, so nothing leaks.
+
+The goal is no task over 32 ms in normal use. It is not reached for scrolling, jumps, typing in the card, its designs and the end of the game.
+
 ## Performance decisions
 
 | Decision | Reason |
@@ -176,8 +207,13 @@ After each build, `scripts/csp.mjs` writes a content security policy into every 
 | Pixel ratio capped at 2, and at 1.5 for the globe below 820px | Fewer pixels to fill, with little visible difference |
 | Street map as an SVG, about 6 KB gzipped | Version 1 had a Google Maps iframe of about 740 KB. A link still opens Google Maps |
 | CSS scroll timelines instead of an animation library | No JavaScript to download or run |
-| Self-hosted font in four files, only Latin preloaded | No third-party request; the others load only when their letters appear. Seven Azerbaijani letters have a file of 3 KB, so that one name does not load the large one |
+| Self-hosted font in five files, only the basic letters preloaded, and Arial set to the same width and height until it arrives | No third-party request; the others load only when their letters appear. The basic file has the letters, digits and signs of the page's own text. It and `geologica-latin-1` are two halves of one file, cut with `pyftsubset` and `--layout-features='*'`. If a new text needs a sign that is not in the first half, the browser loads the second: add the sign to the first. Seven Azerbaijani letters have a file of 3 KB, so that one name does not load the large one |
+| The first picture leaves out everything below the second section (`fresh` in `pages/index.astro`) | The browser lays out the hero first. `unfold()` in `scripts/home.ts` then lays out the rest in idle moments, or all of it at once with the first scroll, key or press, so jumps land in the right place. Without JavaScript nothing is left out |
+| Canvases that are read back (`getImageData`, `toBlob`) use `willReadFrequently` | They stay in main memory. Copying the picture of the game result back from the graphics card stopped the page for about 140 ms; now it is about 70 |
+| The many smallest dots of a field are short lines with round ends, not circles | The same picture for about a third of the work |
 | Menu as a popover | The browser opens and closes it without JavaScript |
+| Organiser logos in two sizes, `-108` and `-160` | The page shows them up to 54px high. The larger ones are for the cards and images visitors make |
+| Canvas text always with a 100px font and `scale()`, see `write()` in `lib/raster.ts` | The browser builds a variable font anew for each size. That took 4 ms for each size on a laptop, and a share card has more than ten |
 | Skyline as an image, not inline SVG | Keeps its many paths out of the HTML and the DOM |
 
 ## Browser support and fallbacks
@@ -227,6 +263,8 @@ Keep these rules when you change a card:
 - Only "Baku" has the skyline and only "Globe" has the globe.
 - No times on a card. A shared picture cannot be corrected later.
 - The security policy blocks `blob:` images, so previews are canvases and not `<img>`.
+- Write text with `put()`, never with `c.font` of another size.
+- `prepare()` does what the first cards need in small steps. When a card needs something slow for the first time, add it there.
 - The large card is drawn on every letter typed, the small ones after a short rest, one per frame. Keep anything slow, such as a date formatter or the QR code, outside the drawing function or cached.
 - Look at the exported files in both sizes, with a long name, with `ə ş ğ ı İ` and with an empty plan.
 

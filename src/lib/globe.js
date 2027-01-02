@@ -17,6 +17,14 @@ export const CITIES = [
 export const HOME = { lon: 50, lat: 22 };
 const RAD = Math.PI / 180, vec = (lon, lat) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
 const BAKU = vec(49.87, 40.41), NODES = CITIES.map((c) => vec(c[2], c[3]));
+/** The point at part s, 0..1, of the line from Baku to B. It rises above the ball, so it can be longer than 1 */
+const above = (B, s) => {
+  const w = Math.acos(BAKU[0] * B[0] + BAKU[1] * B[1] + BAKU[2] * B[2]);
+  const k = (1 + 0.2 * w * Math.sin(Math.PI * s)) / Math.sin(w), m = Math.sin((1 - s) * w) * k, n = Math.sin(s * w) * k;
+  return [0, 1, 2].map((j) => BAKU[j] * m + B[j] * n);
+};
+// worked out once: in a frame the points are only turned
+const LINES = CITIES.map((c, i) => (c[4] ? Array.from({ length: 41 }, (_, s) => above(NODES[i], s / 40)) : null));
 let dots = null;
 const load = () => {
   const s = atob(land.bits); dots = [];
@@ -37,7 +45,9 @@ export function drawGlobe(c, o) {
   const g = c.createRadialGradient(cx - R * 0.35, cy - R * 0.45, R * 0.1, cx, cy, R); g.addColorStop(0, o.ball[0]); g.addColorStop(1, o.ball[1]); disc(cx, cy, R, g);
   const p = new Path2D();
   for (const v of dots) {
-    const [x, y, z] = rot(v); if (z < 0.03) continue;
+    // rot(v) without a new list for each of 4,000 dots
+    const z1 = v[0] * sl + v[2] * cl, z = v[1] * sa + z1 * ca; if (z < 0.03) continue;
+    const x = v[0] * cl - v[2] * sl, y = v[1] * ca - z1 * sa;
     let px = cx + x * R, py = cy - y * R; const r = (1.4 + 2.7 * z) * u;
     if (o.ptr && o.ptr.f > 0.01) { const dx = px - o.ptr.x, dy = py - o.ptr.y, q = 130 * u, d = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - d / q) ** 2 * o.ptr.f * 20 * u; px += (dx / d) * k; py += (dy / d) * k; }
     p.moveTo(px + r, py); p.arc(px, py, r, 0, 7);
@@ -48,12 +58,10 @@ export function drawGlobe(c, o) {
   NODES.forEach((B, i) => {
     const end = rot(B);
     if (CITIES[i][4]) {
-      const w = Math.acos(BAKU[0] * B[0] + BAKU[1] * B[1] + BAKU[2] * B[2]);
-      const at = (s) => { const k = 1 + 0.2 * w * Math.sin(Math.PI * s), m = Math.sin((1 - s) * w) / Math.sin(w), n = Math.sin(s * w) / Math.sin(w), q = rot([0, 1, 2].map((j) => BAKU[j] * m + B[j] * n)); return [cx + q[0] * R * k, cy - q[1] * R * k, q[2]]; };
       c.strokeStyle = o.hot; c.beginPath(); let pen = false;
-      for (let s = 0; s <= 1.0001; s += 0.025) { const [x, y, z] = at(s); if (z < 0 && Math.hypot(x - cx, y - cy) < R) { pen = false; continue; } if (pen) c.lineTo(x, y); else c.moveTo(x, y); pen = true; }
+      for (const v of LINES[i]) { const [x, y, z] = rot(v); if (z < 0 && x * x + y * y < 1) { pen = false; continue; } if (pen) c.lineTo(cx + x * R, cy - y * R); else c.moveTo(cx + x * R, cy - y * R); pen = true; }
       c.stroke();
-      const f = at((o.t * 0.2 + i * 0.137) % 1); if (f[2] > 0) disc(f[0], f[1], 6 * u, o.core);
+      const f = rot(above(B, (o.t * 0.2 + i * 0.137) % 1)); if (f[2] > 0) disc(cx + f[0] * R, cy - f[1] * R, 6 * u, o.core);
     }
     if (end[2] > 0.05) { const x = cx + end[0] * R, y = cy - end[1] * R; disc(x, y, (o.active === i ? 14 : 8.5) * u, o.hot); if (o.active === i) disc(x, y, 6 * u, o.core); seen.push([i, x, y]); }
   });

@@ -1,4 +1,4 @@
-// Plays the show on the Flame Towers. See components/FlameShow.astro and lib/flames.ts
+// Plays the show on the Flame Towers. See components/FlameShow.astro and lib/flames.ts. What starts it is in home.ts
 import { VIEWS, clamp, flames, type Look } from '@/lib/flames';
 import { travel } from './travel';
 
@@ -72,23 +72,17 @@ function prepare(cv: HTMLCanvasElement): Show {
     new ResizeObserver(size).observe(cv);
     addEventListener('scroll', scroll, { passive: true });
   }
-  cv.previousElementSibling!.addEventListener('click', play);
   return { cv, play };
 }
 
 const shows = [...document.querySelectorAll<HTMLCanvasElement>('[data-flames]')].map(prepare);
 const onScreen = ({ cv }: Show) => { const b = cv.getBoundingClientRect(); return b.bottom > innerHeight * 0.3 && b.top < innerHeight * 0.7; };
 
-let typed = '';
-addEventListener('keydown', async (e) => {
-  if (e.key.length !== 1 || (e.target as Element).closest?.('input[type=text], textarea')) return;
-  typed = (typed + e.key.toLowerCase()).slice(-4);
-  if (typed !== 'baku') return;
-  typed = '';
-  // the towers in view answer; if there are none, go up to the hero
+export const play = (cv: HTMLCanvasElement) => shows.find((s) => s.cv === cv)!.play();
+/** The towers in view answer; if there are none, the page goes up to the hero */
+export async function playHere() {
   const here = shows.filter(onScreen);
   if (here.length) return here.forEach((s) => s.play());
   await travel(document.getElementById('top')!);
   shows[0].play();
-});
-console.log('%cHello from Baku.', 'color:#fb8a1c;font:700 20px sans-serif', '\nThe Flame Towers are asleep. Type "baku" on the page to wake them up.');
+}

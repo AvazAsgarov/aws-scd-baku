@@ -49,11 +49,6 @@ import { EVENT } from '@/data/event';
   </template>
 </div>
 
-<script>
-import { load } from '@/scripts/games/load';
-load(document.querySelector<HTMLButtonElement>('[data-baku]')!);
-</script>
-
 <style>
 .game>button{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 0;border:0;background:none;color:#fff;font-size:16px;font-weight:600}
 .game svg{width:16px;fill:var(--or-light)}

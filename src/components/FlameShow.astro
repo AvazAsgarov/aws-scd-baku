@@ -21,8 +21,6 @@ const windows = city ? (skyline() as { d: string; k?: number }[]).filter((x) => 
 </button>
 <canvas data-flames={scene} style={place(VIEWS[scene], city)} aria-hidden="true"></canvas>
 
-<script>import '@/scripts/flames';</script>
-
 <style>
 button,canvas{position:absolute}
 canvas{pointer-events:none}

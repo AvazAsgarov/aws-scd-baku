@@ -77,8 +77,6 @@ const choices = (time: string) => SCHEDULE.filter((s) => s.from === time && !s.o
   <ScheduleImage />
 </section>
 
-<script>import '@/scripts/schedule';</script>
-
 <style>
 /* The orange line starts at the first stop and runs out of the section into the orange one below */
 section{display:grid;grid-template:auto 1fr/minmax(0,330px) minmax(0,1fr);gap:0 clamp(36px,4.4vw,76px);padding-bottom:0}

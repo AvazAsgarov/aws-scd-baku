@@ -1,7 +1,8 @@
 // The countdown: see components/Countdown.astro. Every number is worked out from the time of day at each tick, so
 // the clock cannot drift. It runs only while it is on the screen.
 import { daysLeft, midnight } from '@/data/event';
-import { FONT } from '@/lib/raster';
+import { FONT, setFont } from '@/lib/raster';
+import { heroDays } from './days';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK = '#131416', GROUND = '#fb8a1c';
@@ -10,9 +11,8 @@ const PUSH = 640, HOP = 230;
 
 const root = document.querySelector<HTMLElement>('.count')!, section = root.parentElement!;
 const { target } = root.dataset as { target: string }, month = 'month' in root.dataset;
-const words = JSON.parse(root.dataset.words!) as Record<'one' | 'many' | 'end' | 'now' | 'nowNote' | 'over' | 'overNote', string> & { hero: string[] };
+const words = JSON.parse(root.dataset.words!) as Record<'one' | 'many' | 'end' | 'now' | 'nowNote' | 'over' | 'overNote', string>;
 const part = (name: string) => root.querySelector<HTMLElement>(`[data-c=${name}]`)!;
-const hero = document.querySelector<HTMLElement>('[data-days]');
 const cv = root.querySelector('canvas')!, c = cv.getContext('2d')!;
 
 let days = NaN, W = 0, H = 0, pad = 0, raf = 0, timer = 0, visible = false, met = calm;
@@ -31,18 +31,21 @@ const ROOM = 0.08, TALL = 0.76 + 2 * ROOM; // of the size: the edge around a dig
 const SIZES: [number, number, string][] = [[0.6, 0.03, INK], [0.24, 0.042, '#33200e'], [0.11, 0.06, '#57300b']];
 /** Holes of the digits, as x, y and radii. They are closed, so that no number looks through the one before it */
 const HOLES: Record<string, number[][]> = { 0: [[0.5, 0.35, 0.2, 0.26]], 4: [[0.42, 0.33, 0.16, 0.14]], 6: [[0.5, 0.24, 0.18, 0.15]], 8: [[0.5, 0.53, 0.16, 0.12], [0.5, 0.2, 0.18, 0.14]], 9: [[0.5, 0.47, 0.18, 0.15]] };
-const type = (on: CanvasRenderingContext2D, px: number) => { on.font = `800 ${px}px ${FONT}`; on.lineJoin = 'round'; };
 const write = (on: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, line = '', thick = 0) => {
+  on.save();
+  // one font of 100px for every size, see write() in lib/raster.ts
+  on.translate(x, y); on.scale(px / 100, px / 100); setFont(on, 800); on.lineJoin = 'round';
   on.fillStyle = on.strokeStyle = GROUND;
-  let pen = x;
+  let pen = 0;
   if (+text) for (const d of text) {
-    for (const [a, b, w, h] of HOLES[d] ?? []) { on.beginPath(); on.ellipse(pen + a * gaps[+d] * px, y - b * px, w * px, h * px, 0, 0, 7); on.fill(); }
-    pen += gaps[+d] * px;
+    for (const [a, b, w, h] of HOLES[d] ?? []) { on.beginPath(); on.ellipse(pen + a * gaps[+d] * 100, -b * 100, w * 100, h * 100, 0, 0, 7); on.fill(); }
+    pen += gaps[+d] * 100;
   }
   // a gap of orange keeps it off what stands behind
-  on.lineWidth = px * 0.09; on.strokeText(text, x, y);
-  if (line) { on.lineWidth = px * thick; on.strokeStyle = line; on.strokeText(text, x, y); } else on.fillStyle = INK;
-  on.fillText(text, x, y);
+  on.lineWidth = 9; on.strokeText(text, 0, 0);
+  if (line) { on.lineWidth = 100 * thick; on.strokeStyle = line; on.strokeText(text, 0, 0); } else on.fillStyle = INK;
+  on.fillText(text, 0, 0);
+  on.restore();
 };
 
 /** All the work before the first frame, in steps */
@@ -52,7 +55,7 @@ function* prepare() {
   const q = Math.min(devicePixelRatio || 1, 2), count = Math.max(0, days);
   if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); }
   c.setTransform(q, 0, 0, q, 0, 0);
-  type(c, 100);
+  setFont(c, 800);
   const first = c.measureText(count ? String(count) : words.end);
   gaps = Array.from({ length: 10 }, (_, d) => c.measureText(String(d)).width / 100);
   const end = c.measureText(words.end);
@@ -73,7 +76,7 @@ function* prepare() {
     const on = pic.getContext('2d')!;
     for (let n = 0; n < 20; n++) {
       yield;
-      type(on, px); write(on, String(n % 10), cell * (n % 10) + px * ROOM, (pic.height / 2) * (n > 9 ? 1 : 0) + px * (0.74 + ROOM), px, n > 9 ? '' : line, thick);
+      write(on, String(n % 10), cell * (n % 10) + px * ROOM, (pic.height / 2) * (n > 9 ? 1 : 0) + px * (0.74 + ROOM), px, n > 9 ? '' : line, thick);
     }
     made.push({ size: big * part, cell, pic });
     yield;
@@ -85,7 +88,7 @@ function* prepare() {
     const px = ((W - 2 * pad) / wide) * q, pic = document.createElement('canvas');
     pic.width = Math.ceil(px * (wide + 2 * ROOM)); pic.height = Math.ceil(px * (1 + 2 * ROOM));
     const on = pic.getContext('2d')!;
-    type(on, px); write(on, words.end, px * ROOM, px * (0.76 + ROOM), px);
+    write(on, words.end, px * ROOM, px * (0.76 + ROOM), px);
     yield;
     c.drawImage(pic, 0, 0, 1, 1); tail = pic;
   }
@@ -131,7 +134,7 @@ const draw = () => {
     const base = z < 1 && !last ? floor : sky + (floor - sky) / Math.max(1, z);
     const y = (last ? Math.max(Math.min(count > 1 ? Math.max(base, sky + end * 0.2) : base, H - size * 0.25), size * rise) : base) - up * size * (k ? 0.12 : 0.035);
     if (last && tail && at) { const s = size / (room / wide) * q; c.drawImage(tail, x - ROOM * size, y - (0.76 + ROOM) * size, tail.width * s, tail.height * s); continue; }
-    if (last || (!k && !at)) { type(c, size); write(c, last ? words.end : text, x, y, size); continue; }
+    if (last || (!k && !at)) { write(c, last ? words.end : text, x, y, size); continue; }
     const sheet = sheets.findLast((s) => s.size > size) ?? sheets[0], s = (size / sheet.size) * q, tall = sheet.pic.height / 2;
     let pen = x;
     for (const d of text) {
@@ -173,11 +176,7 @@ const say = (n: number) => {
   part('words').textContent = counting ? (n === 1 ? words.one : words.many) : over ? words.over : words.now;
   if (!counting) part('note').textContent = over ? words.overNote : words.nowNote;
   root.classList.toggle('still', !counting);
-  if (hero) {
-    hero.hidden = !counting && !(n === 0 && !month);
-    hero.textContent = counting ? words.hero[n === 1 ? 0 : 1].replace('#', `${n}`) : words.hero[2];
-    hero.classList.add('on');
-  }
+  heroDays(n);
   section.querySelector<HTMLElement>('.join p')!.hidden = over;
   if (W) start();
   if (stepped && !calm) go(900, (p) => ease(p) - 1);

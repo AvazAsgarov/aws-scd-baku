@@ -39,22 +39,6 @@ import { T, dateText } from '@/data/text';
   </form>
 </section>
 
-<script>
-import { quiet } from '@/scripts/quiet';
-const card = document.getElementById('card')!;
-new IntersectionObserver((list, io) => {
-  if (!list.some((e) => e.isIntersecting)) return;
-  io.disconnect();
-  quiet().then(() => import('@/scripts/card')).catch(() => { card.querySelector('.say')!.textContent = card.querySelector('form')!.dataset.failed!; });
-}, { rootMargin: '900px 0px' }).observe(card);
-// On a phone the main button stays at the bottom of the screen, but only once the card itself is in view
-const end = card.querySelector('.end')!;
-new IntersectionObserver((list) => {
-  const e = list.at(-1)!;
-  end.classList.toggle('early', e.intersectionRatio < 0.6 && e.boundingClientRect.top > 64);
-}, { threshold: [0, 0.6] }).observe(card.querySelector('.stage')!);
-</script>
-
 <style>
 section{background:var(--grey)}
 /* The heading and the form share the left column, the card starts at the top of the right one */

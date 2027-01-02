@@ -26,7 +26,7 @@ export function dotField(cv: HTMLCanvasElement, look: Look, paint: Paint) {
     ptr.f += ((ptr.on ? 1 : 0) - ptr.f) * 0.14;
     waves = waves.filter((w) => time - w.t < WAVE);
     let busy = waves.length > 0 || Math.abs((ptr.on ? 1 : 0) - ptr.f) > 0.01;
-    const paths = { ink: new Path2D(), dim: new Path2D(), hot: new Path2D() };
+    const paths = { ink: new Path2D(), dim: new Path2D(), hot: new Path2D() }, rest = new Path2D();
     const ox = (W - (cols - 1) * gap) / 2, oy = (H - (rows - 1) * gap) / 2, reach = Math.min(170, W * 0.24);
     for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
       const diff = goal[i] - now[i];
@@ -41,9 +41,12 @@ export function dotField(cv: HTMLCanvasElement, look: Look, paint: Paint) {
         const f = Math.exp(-(((d - age * W * 0.75) / 46) ** 2)) * (1 - age);
         if (f > 0.02) { px += (dx / d) * f * gap * 1.6; py += (dy / d) * f * gap * 1.6; r += f * 0.22; heat = Math.max(heat, f); }
       }
+      // most dots are the small ones of the ground. A short line with round ends is the same dot and a third of the work
+      if (r === 0.1) { rest.moveTo(px, py); rest.lineTo(px + 0.01, py); continue; }
       const rad = Math.min(r, 0.56) * gap, p = heat > 0.22 ? paths.hot : now[i] > 0.12 ? paths.ink : paths.dim;
       p.moveTo(px + rad, py); p.arc(px, py, rad, 0, 6.2832);
     }
+    c.strokeStyle = look.dim; c.lineCap = 'round'; c.lineWidth = 0.2 * gap; c.stroke(rest);
     c.fillStyle = look.dim; c.fill(paths.dim);
     c.fillStyle = look.ink; c.fill(paths.ink);
     c.fillStyle = look.hot; c.fill(paths.hot);
